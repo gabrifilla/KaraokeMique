@@ -1452,3 +1452,21 @@ h2 {
   color: var(--muted);
   font-size: 1.2rem;
 }
+.reaction-feedback[data-tone="error"] {
+  border-color: #8d4c60;
+  background: #512b37;
+  color: #ffe3cc;
+  font-size: 0.82rem;
+}
+.gif-limit {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #512b37;
+  color: #ffe3cc;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.gif-grid[data-disabled] {
+  opacity: 0.45;
+}

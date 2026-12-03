@@ -564,10 +564,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
   }, []);
   const [reactionFeedback, setReactionFeedback] = useState<{
     message: string;
+    tone?: "error";
   }>();
+  // GIFs que ainda dá pra mandar nesta música (o servidor é quem decide).
+  const [gifQuota, setGifQuota] = useState<{ perf?: string; left: number }>();
   useEffect(() => {
     if (!reactionFeedback) return;
-    const timeout = setTimeout(() => setReactionFeedback(undefined), 2200);
+    const timeout = setTimeout(
+      () => setReactionFeedback(undefined),
+      reactionFeedback.tone === "error" ? 4500 : 2200,
+    );
     return () => clearTimeout(timeout);
   }, [reactionFeedback]);
   useEffect(() => {
@@ -918,9 +924,21 @@ function RoomView({ stage = false }: { stage?: boolean }) {
     socketRef.current
       ?.timeout(4000)
       .emit("reaction.send", { type, value }, (err: any, r: any) => {
-        if (err) setError("Reação não confirmada.");
-        else if (r.error) setError(r.error);
-        else
+        // Avisos vão para o balão fixo na tela: quem manda GIF está rolado
+        // para baixo e não veria a faixa de erro do topo da página.
+        const perf = latest.current?.current?.id;
+        if (err)
+          setReactionFeedback({
+            message:
+              "Reação não confirmada. Confira a internet e tente de novo.",
+            tone: "error",
+          });
+        else if (r.error) {
+          if (r.code === "GIF_LIMIT") setGifQuota({ perf, left: 0 });
+          setReactionFeedback({ message: r.error, tone: "error" });
+        } else {
+          if (type === "GIF" && typeof r.gifsLeft === "number")
+            setGifQuota({ perf, left: r.gifsLeft });
           setReactionFeedback({
             message:
               type === "GIF"
@@ -931,6 +949,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                     : "GIF enviado"
                 : "Reação enviada",
           });
+        }
       });
   }
   const inviteCard = room && (
@@ -1475,11 +1494,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
       {!stage && reactionFeedback && (
         <div
           className="reaction-feedback"
+          data-tone={reactionFeedback.tone}
           role="status"
           aria-live="polite"
           aria-atomic="true"
         >
-          <Icon name="check" />
+          {reactionFeedback.tone === "error" ? (
+            <span aria-hidden="true">⚠️</span>
+          ) : (
+            <Icon name="check" />
+          )}
           {reactionFeedback.message}
         </div>
       )}
@@ -1700,7 +1724,13 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                       </button>
                     </div>
                     <div id="player-gif-picker" hidden={!showGifs}>
-                      <GifPicker send={react} />
+                      <GifPicker
+                        send={react}
+                        limitReached={
+                          gifQuota?.left === 0 &&
+                          gifQuota.perf === room.current?.id
+                        }
+                      />
                     </div>
                     <small>
                       GIFs aparecem somente no palco para economizar dados.

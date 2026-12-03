@@ -749,7 +749,10 @@ io.on("connection", (socket) => {
         gifsLeft: gifCounts ? GIFS_PER_SONG - gifsUsed - 1 : undefined,
       });
     } catch (e) {
-      ack({ error: e instanceof RuleError ? e.message : "Reação inválida." });
+      ack({
+        error: e instanceof RuleError ? e.message : "Reação inválida.",
+        code: e instanceof RuleError ? e.code : undefined,
+      });
     }
   });
 });

@@ -22,8 +22,11 @@ export async function giphy(path: string, params: Record<string, string> = {}) {
 }
 export function GifPicker({
   send,
+  limitReached = false,
 }: {
   send: (type: string, value: string) => void;
+  /** Já mandou os GIFs permitidos nesta música. */
+  limitReached?: boolean;
 }) {
   const [q, setQ] = useState("");
   const [items, setItems] = useState<any[]>([]);
@@ -81,10 +84,17 @@ export function GifPicker({
         Powered By GIPHY
       </a>
       {error && <p role="alert">{error}</p>}
-      <div className="gif-grid">
+      {limitReached && (
+        <p className="gif-limit" role="status">
+          ⚠️ Você já mandou seus 2 GIFs nesta música. Mande emojis ou espere a
+          próxima!
+        </p>
+      )}
+      <div className="gif-grid" data-disabled={limitReached || undefined}>
         {items.map((g) => (
           <button
             key={g.id}
+            disabled={limitReached}
             onClick={() => send("GIF", g.id)}
             aria-label={`Enviar GIF: ${g.title || "reação"}`}
           >
