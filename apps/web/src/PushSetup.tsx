@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { useEffect, useState } from "react";
 import { enablePush, pushStatus, PUSH_EVENT, type PushStatus } from "./push";
 import {
@@ -23,7 +24,7 @@ export function InstallButton({ className = "" }: { className?: string }) {
       className={`install-app ${className}`}
       onClick={() => void promptInstall()}
     >
-      📲 Instalar o app
+      {tr("📲 Instalar o app")}
     </button>
   );
 }
@@ -33,16 +34,17 @@ export function IosInstallSteps() {
   return (
     <ol className="ios-install">
       <li>
-        No Safari, toque em <strong>Compartilhar</strong>{" "}
-        <span aria-hidden="true">(o quadrado com a seta ⬆️)</span>.
+        {tr("No Safari, toque em")} <strong>{tr("Compartilhar")}</strong>{" "}
+        <span aria-hidden="true">{tr("(o quadrado com a seta ⬆️)")}</span>.
       </li>
       <li>
-        Escolha <strong>Adicionar à Tela de Início</strong> e confirme em{" "}
-        <strong>Adicionar</strong>.
+        {tr("Escolha")} <strong>{tr("Adicionar à Tela de Início")}</strong>{" "}
+        {tr("e confirme em")} <strong>{tr("Adicionar")}</strong>.
       </li>
       <li>
-        Abra o <strong>Karaoke</strong> pelo ícone novo: você volta direto pra
-        festa. Lá, toque em <strong>🔔 Me avise</strong>.
+        {tr("Abra o")} <strong>{tr("Karaoke")}</strong>{" "}
+        {tr("pelo ícone novo: você volta direto pra festa. Lá, toque em")}{" "}
+        <strong>{tr("🔔 Me avise")}</strong>.
       </li>
     </ol>
   );
@@ -69,15 +71,18 @@ export function PushSetup({
   if (status === "on")
     return (
       <p className="push-setup-note">
-        ✅ Avisos ligados neste celular. Eu te chamo quando chegar sua vez!
+        {tr(
+          "✅ Avisos ligados neste celular. Eu te chamo quando chegar sua vez!",
+        )}
       </p>
     );
   if (status === "install")
     return (
       <>
         <p className="push-setup-note">
-          No iPhone, os avisos com a tela bloqueada só funcionam com o Karaoke
-          instalado:
+          {tr(
+            "No iPhone, os avisos com a tela bloqueada só funcionam com o Karaoke instalado:",
+          )}
         </p>
         <IosInstallSteps />
       </>
@@ -85,24 +90,27 @@ export function PushSetup({
   if (status === "denied")
     return (
       <p className="push-setup-note">
-        As notificações estão bloqueadas para este site. Para liberar, abra os
-        ajustes do navegador, procure <strong>Notificações</strong> e permita o
-        Karaoke Míque.
+        {tr(
+          "As notificações estão bloqueadas para este site. Para liberar, abra os ajustes do navegador, procure",
+        )}{" "}
+        <strong>{tr("Notificações")}</strong> {tr("e permita o Karaoke Míque.")}
       </p>
     );
   if (status === "unconfigured")
     return (
       <p className="push-setup-note">
-        Com o app aberto, eu vibro e toco um “ding” quando chegar sua vez. Os
-        avisos com a tela bloqueada ainda não foram ligados neste servidor.
+        {tr(
+          "Com o app aberto, eu vibro e toco um “ding” quando chegar sua vez. Os avisos com a tela bloqueada ainda não foram ligados neste servidor.",
+        )}
       </p>
     );
   if (status === "unsupported")
     return (
       <>
         <p className="push-setup-note">
-          Este navegador não recebe avisos com a tela bloqueada. Com o app
-          aberto, eu vibro e toco um “ding” quando chegar sua vez.
+          {tr(
+            "Este navegador não recebe avisos com a tela bloqueada. Com o app aberto, eu vibro e toco um “ding” quando chegar sua vez.",
+          )}
         </p>
         {isAppleDevice() && !isStandalone() && <IosInstallSteps />}
         <InstallButton />
@@ -129,14 +137,17 @@ export function PushSetup({
           }
         }}
       >
-        🔔 Sim, quero ser avisado!
+        {tr("🔔 Sim, quero ser avisado!")}
       </button>
       <p className="push-setup-note">
-        Depois toque em <strong>Permitir</strong> na janela do navegador.
+        {tr("Depois toque em")} <strong>{tr("Permitir")}</strong>{" "}
+        {tr("na janela do navegador.")}
       </p>
       {failed && (
         <p className="push-setup-note" role="alert">
-          Não deu para ligar os avisos agora. Tente de novo pelo cartão da sala.
+          {tr(
+            "Não deu para ligar os avisos agora. Tente de novo pelo cartão da sala.",
+          )}
         </p>
       )}
       <InstallButton />

@@ -53,7 +53,7 @@ it("avisa quem canta e quem é o próximo; ninguém mais", () => {
     ["A", "turn"],
     ["B", "next"],
   ]);
-  expect(t[1].body).toContain("Evidências");
+  expect(t[1].bodyArgs.join()).toContain("Evidências");
 });
 
 it("na votação avisa só quem ainda não votou e não é o cantor", () => {

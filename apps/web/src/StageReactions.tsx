@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
@@ -90,7 +91,7 @@ export function GifSpotlight({
     <img
       key={gif.id}
       src={gif.url}
-      alt={gif.title || "GIF de reação"}
+      alt={gif.title || tr("GIF de reação")}
       onError={(e) => {
         if (gif.fallbackUrl && e.currentTarget.src !== gif.fallbackUrl)
           e.currentTarget.src = gif.fallbackUrl;
@@ -98,22 +99,31 @@ export function GifSpotlight({
     />
   );
   return (
-    <section className="gif-spotlight has-gif" aria-label="GIFs da galera">
-      <p className="gif-caption">Da galera</p>
+    <section
+      className="gif-spotlight has-gif"
+      aria-label={tr("GIFs da galera")}
+    >
+      <p className="gif-caption">{tr("Da galera")}</p>
       <div className="gif-spotlight-media" hidden={display === "minimized"}>
         {image}
       </div>
       <p className="gif-sender">
-        Enviado por {gif.senderName || "Participante"}
+        {tr("Enviado por")} {gif.senderName || "Participante"}
       </p>
-      <small>Powered By GIPHY</small>
+      <small>{tr("Powered By GIPHY")}</small>
       {display === "expanded" &&
         document.querySelector(".stage-main") &&
         createPortal(
-          <div className="gif-focus" role="region" aria-label="GIF ampliado">
+          <div
+            className="gif-focus"
+            role="region"
+            aria-label={tr("GIF ampliado")}
+          >
             <div className="gif-focus-media">{image}</div>
-            <p>Enviado por {gif.senderName || "Participante"}</p>
-            <small>Powered By GIPHY</small>
+            <p>
+              {tr("Enviado por")} {gif.senderName || "Participante"}
+            </p>
+            <small>{tr("Powered By GIPHY")}</small>
           </div>,
           document.querySelector(".stage-main")!,
         )}

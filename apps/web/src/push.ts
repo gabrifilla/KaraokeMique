@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { lang } from "./i18n";
 
 export type PushStatus =
   | "unsupported" // navegador sem push
@@ -71,7 +72,7 @@ export async function enablePush(roomId: string): Promise<PushStatus> {
       userVisibleOnly: true,
       applicationServerKey: toKey(k),
     }));
-  await api(`/rooms/${roomId}/push`, sub.toJSON());
+  await api(`/rooms/${roomId}/push`, { ...sub.toJSON(), lang });
   return "on";
 }
 
@@ -80,5 +81,8 @@ export async function resumePush(roomId: string) {
   if ((await pushStatus()) !== "on") return;
   const reg = await registerServiceWorker();
   const sub = await reg?.pushManager.getSubscription();
-  if (sub) await api(`/rooms/${roomId}/push`, sub.toJSON()).catch(() => {});
+  if (sub)
+    await api(`/rooms/${roomId}/push`, { ...sub.toJSON(), lang }).catch(
+      () => {},
+    );
 }

@@ -1,3 +1,4 @@
+import { lang, tr } from "./i18n";
 export function commandId() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -19,10 +20,15 @@ export async function api<T = any>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(`/api/v1${path}`, {
     method: body === undefined ? "GET" : "POST",
     credentials: "same-origin",
+    // x-lang: o servidor responde as mensagens no idioma do aparelho.
     headers:
       body === undefined
-        ? {}
-        : { "Content-Type": "application/json", "x-csrf-token": csrf },
+        ? { "x-lang": lang }
+        : {
+            "Content-Type": "application/json",
+            "x-csrf-token": csrf,
+            "x-lang": lang,
+          },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   let data: any;
@@ -30,12 +36,12 @@ export async function api<T = any>(path: string, body?: unknown): Promise<T> {
     data = await r.json();
   } catch {
     throw new Error(
-      "O servidor está indisponível. Verifique se a API está em execução.",
+      tr("O servidor está indisponível. Verifique se a API está em execução."),
     );
   }
   if (!r.ok)
     throw new Error(
-      data.error?.message || "Não foi possível concluir. Tente novamente.",
+      data.error?.message || tr("Não foi possível concluir. Tente novamente."),
     );
   return data;
 }

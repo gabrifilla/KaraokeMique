@@ -292,6 +292,24 @@ test("anfitrião, dois celulares e palco: fila, voto, bis, reconexão e moderaç
     await expect(stage.locator(".emoji-overlay img")).toHaveCount(0);
     await qrInViewport();
     await stage.screenshot({ path: "docs/screenshots/stage-gif-sidebar.png" });
+    // Limite de 2 GIFs por música: depois do 2º, o quadro avisa e bloqueia.
+    const sentGif = b.locator(".gifs-card .gif-grid button").first();
+    await b.waitForTimeout(3100);
+    await sentGif.click();
+    await expect(b.locator(".reaction-feedback")).toContainText("último GIF");
+    await expect(b.locator(".gif-limit")).toBeVisible();
+    await expect(sentGif).toBeDisabled();
+    // Sem saber do limite (página recarregada), o servidor recusa e avisa.
+    await b.reload();
+    if (await b.getByRole("button", { name: "Expandir GIFs" }).isVisible())
+      await b.getByRole("button", { name: "Expandir GIFs" }).click();
+    await b.getByLabel("Encontre sua reação").fill("aplausos");
+    await b.getByRole("button", { name: "Buscar GIFs" }).click();
+    await b.locator(".gifs-card .gif-grid button").first().click();
+    await expect(
+      b.locator('.reaction-feedback[data-tone="error"]'),
+    ).toContainText("2 GIFs");
+    await expect(b.locator(".gif-limit")).toBeVisible();
     await host.getByLabel("Mostrar reações no palco").click();
     await expect(host.getByLabel("Mostrar reações no palco")).not.toBeChecked();
     await expect(stage.locator(".gif-spotlight img")).toHaveCount(0);

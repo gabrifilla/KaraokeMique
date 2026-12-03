@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import {
   useCallback,
   useEffect,
@@ -59,12 +60,12 @@ function markSeen(role: TourRole) {
 
 /** Frases do Míque quando alguém cutuca o mascote. */
 const pokes = [
-  "Ei! Isso faz cócegas! 😆",
-  "Tô afinadíssimo hoje! 🎶",
-  "Lá-lá-láááá! 🎤",
-  "Cuidado, sou sensível… ao som! 🔊",
-  "Bora cantar? Bora cantar! 🕺",
-  "Microfone ligado, coração também 💜",
+  tr("Ei! Isso faz cócegas! 😆"),
+  tr("Tô afinadíssimo hoje! 🎶"),
+  tr("Lá-lá-láááá! 🎤"),
+  tr("Cuidado, sou sensível… ao som! 🔊"),
+  tr("Bora cantar? Bora cantar! 🕺"),
+  tr("Microfone ligado, coração também 💜"),
 ];
 
 export function tourSteps(
@@ -80,17 +81,19 @@ export function tourSteps(
     id: "oi",
     mood: "welcome",
     move: "wave",
-    title: "E aí! Eu sou o Míque 🎤",
+    title: tr("E aí! Eu sou o Míque 🎤"),
     path: base,
     target: ".action-card",
     body: (
       <>
         <p>
-          O microfone mais animado da festa! Este cartão sempre mostra{" "}
-          <strong>o que fazer agora</strong>: escolher música, quanto falta pra
-          sua vez e a hora de votar. Na dúvida, olha pra ele!
+          {tr("O microfone mais animado da festa! Este cartão sempre mostra")}{" "}
+          <strong>{tr("o que fazer agora")}</strong>
+          {tr(
+            ": escolher música, quanto falta pra sua vez e a hora de votar. Na dúvida, olha pra ele!",
+          )}
         </p>
-        <p className="tour-hint">Psiu: pode me cutucar 👈</p>
+        <p className="tour-hint">{tr("Psiu: pode me cutucar 👈")}</p>
       </>
     ),
   };
@@ -98,20 +101,23 @@ export function tourSteps(
     id: "avisos",
     mood: finale ? "celebration" : "encouraging",
     move: finale ? "dance" : "hop",
-    title: "Posso te chamar? 🔔",
+    title: tr("Posso te chamar? 🔔"),
     confetti: finale,
     body: ({ celebrate }) => (
       <>
         <p>
-          Pode bloquear o celular: sua música não sai da fila. Se deixar, eu te
-          aviso quando você for o próximo, quando for sua vez e na hora de
-          votar.
+          {tr(
+            "Pode bloquear o celular: sua música não sai da fila. Se deixar, eu te aviso quando você for o próximo, quando for sua vez e na hora de votar.",
+          )}
         </p>
         <PushSetup roomId={roomId} onEnabled={celebrate} />
         {finale && (
           <p>
-            <strong>Palco</strong> e <strong>Gerenciar</strong> ficam aqui
-            embaixo quando precisar. O resto eu vou te mostrando na hora! 😉
+            <strong>{tr("Palco")}</strong> {tr("e")}{" "}
+            <strong>{tr("Gerenciar")}</strong>{" "}
+            {tr(
+              "ficam aqui embaixo quando precisar. O resto eu vou te mostrando na hora! 😉",
+            )}
           </p>
         )}
       </>
@@ -121,13 +127,14 @@ export function tourSteps(
     id: "pronto",
     mood: "celebration",
     move: "dance",
-    title: "Prontinho! Bora cantar 🎉",
+    title: tr("Prontinho! Bora cantar 🎉"),
     target: '[data-tour="help"]',
     confetti: true,
     body: (
       <p>
-        O resto eu vou te mostrando na hora. Esqueceu algo? Toque em{" "}
-        <strong>Tutorial</strong>. Letra pequena? Toque em <strong>Aa</strong>.
+        {tr("O resto eu vou te mostrando na hora. Esqueceu algo? Toque em")}{" "}
+        <strong>{tr("Tutorial")}</strong>
+        {tr(". Letra pequena? Toque em")} <strong>{tr("Aa")}</strong>.
       </p>
     ),
   };
@@ -138,22 +145,23 @@ export function tourSteps(
         id: "tv",
         mood: "step-1",
         move: "hop",
-        title: "Bora pra telona! 📺",
+        title: tr("Bora pra telona! 📺"),
         path: `${base}/stage`,
         target: '[data-tour="tv"]',
         body: (
           <ol>
             <li>
-              Na TV, abra este mesmo site e toque em{" "}
-              <strong>Usar como palco</strong>.
+              {tr("Na TV, abra este mesmo site e toque em")}{" "}
+              <strong>{tr("Usar como palco")}</strong>.
             </li>
             <li>
-              Aponte a câmera deste celular para o QR da TV. Ela liga sozinha,
-              num passe de mágica ✨
+              {tr(
+                "Aponte a câmera deste celular para o QR da TV. Ela liga sozinha, num passe de mágica ✨",
+              )}
             </li>
             <li>
-              Sem câmera? Digite aqui o número da TV e toque em{" "}
-              <strong>Ligar a TV</strong>.
+              {tr("Sem câmera? Digite aqui o número da TV e toque em")}{" "}
+              <strong>{tr("Ligar a TV")}</strong>.
             </li>
           </ol>
         ),
@@ -162,14 +170,15 @@ export function tourSteps(
     id: "galera",
     mood: "step-2",
     move: "wave",
-    title: "Chama a galera!",
+    title: tr("Chama a galera!"),
     path: base,
     target: "[data-room-code]",
     body: (
       <p>
-        Seus amigos entram apontando a câmera pro <strong>QR da TV</strong>.
-        Quem não tiver câmera digita este código em{" "}
-        <strong>Tenho um código</strong>.
+        {tr("Seus amigos entram apontando a câmera pro")}{" "}
+        <strong>{tr("QR da TV")}</strong>
+        {tr(". Quem não tiver câmera digita este código em")}{" "}
+        <strong>{tr("Tenho um código")}</strong>.
       </p>
     ),
   };
@@ -370,7 +379,7 @@ export function GuidedTour({
         <button
           type="button"
           className="tour-mascot-button"
-          aria-label="Cutucar o Míque"
+          aria-label={tr("Cutucar o Míque")}
           onClick={() =>
             setPoke((p) => {
               const n =
@@ -390,7 +399,7 @@ export function GuidedTour({
         </button>
         <div className="tour-bubble" key={index}>
           <p className="tour-count">
-            Passo {index + 1} de {steps.length}
+            {tr("Passo")} {index + 1} {tr("de")} {steps.length}
           </p>
           <h2 id="tour-title">{step.title}</h2>
           <div id="tour-body" aria-live="polite">
@@ -408,12 +417,12 @@ export function GuidedTour({
           <div className="tour-actions">
             {!last && (
               <button className="quiet tour-skip" onClick={close}>
-                Pular
+                {tr("Pular")}
               </button>
             )}
             {index > 0 && (
               <button className="quiet" onClick={() => setIndex(index - 1)}>
-                Voltar
+                {tr("Voltar")}
               </button>
             )}
             <button
@@ -421,7 +430,7 @@ export function GuidedTour({
               onClick={() => (last ? close() : setIndex(index + 1))}
               autoFocus
             >
-              {last ? "Bora cantar!" : "Próximo"}
+              {last ? tr("Bora cantar!") : tr("Próximo")}
             </button>
           </div>
         </div>

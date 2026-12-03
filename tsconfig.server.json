@@ -9,6 +9,6 @@
     "types": ["node"],
     "sourceMap": false
   },
-  "include": ["apps/api/src", "packages/contracts/src", "packages/domain/src"],
+  "include": ["apps/api/src", "packages/contracts/src", "packages/domain/src", "packages/i18n/src"],
   "exclude": ["apps/api/src/dev.ts"]
 }
