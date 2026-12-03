@@ -7,13 +7,16 @@ import {
   votingOpen,
 } from "../../../packages/domain/src/index.js";
 import type { Store } from "./store.js";
+import { isLang, translate } from "../../../packages/i18n/src/index.js";
 
 export interface PushMessage {
   personId: string;
   /** Identifica o aviso: cada um vai uma única vez por pessoa. */
   key: string;
+  /** Textos em português (chaves de tradução) e as partes variáveis. */
   title: string;
   body: string;
+  bodyArgs: string[];
 }
 
 const PLAYBACK = ["PREPARING", "PLAYING", "PAUSED"];
@@ -29,7 +32,8 @@ export function pushTargets(room: Room, now: number): PushMessage[] {
       personId: p.singerId,
       key: `turn:${p.id}`,
       title: "🎤 É a sua vez!",
-      body: `Pegue o microfone: ${song(p.songId)?.title ?? "sua música"} vai começar.`,
+      body: "Pegue o microfone: {0} vai começar.",
+      bodyArgs: [song(p.songId)?.title ?? "🎤"],
     });
     const next = forecast(room, now)[0];
     if (next && next.personId !== p.singerId)
@@ -37,7 +41,8 @@ export function pushTargets(room: Room, now: number): PushMessage[] {
         personId: next.personId,
         key: `next:${p.id}`,
         title: "⏭️ Você é o próximo!",
-        body: `Fique perto do microfone. Depois desta música é você com ${next.video.title}.`,
+        body: "Fique perto do microfone. Depois desta música é você com {0}.",
+        bodyArgs: [next.video.title],
       });
   }
   if (p && votingOpen(room, now)) {
@@ -53,7 +58,8 @@ export function pushTargets(room: Room, now: number): PushMessage[] {
           personId: person.id,
           key: `vote:${p.id}`,
           title: "⭐ Hora de dar a nota!",
-          body: `${singer ?? "Quem cantou"} merece quanto? Toque para votar.`,
+          body: "{0} merece quanto? Toque para votar.",
+          bodyArgs: [singer ?? "🎤"],
         });
   }
   return out;
@@ -70,6 +76,7 @@ if (pushEnabled)
   );
 export const pushPublicKey = pushEnabled ? publicKey : null;
 
+const lang = (value: unknown) => (isLang(value) ? value : "pt");
 const sent = new Map<string, number>();
 function firstTime(key: string, now: number) {
   if (sent.has(key)) return false;
@@ -85,7 +92,7 @@ export async function notifyRoom(store: Store, room: Room, now = Date.now()) {
     if (!firstTime(`${room.id}:${message.key}:${message.personId}`, now))
       continue;
     const subs = await store.pool.query(
-      "SELECT endpoint,p256dh,auth FROM push_subscriptions WHERE room_id=$1 AND person_id=$2",
+      "SELECT endpoint,p256dh,auth,lang FROM push_subscriptions WHERE room_id=$1 AND person_id=$2",
       [room.id, message.personId],
     );
     for (const sub of subs.rows)
@@ -96,8 +103,8 @@ export async function notifyRoom(store: Store, room: Room, now = Date.now()) {
             keys: { p256dh: sub.p256dh, auth: sub.auth },
           },
           JSON.stringify({
-            title: message.title,
-            body: message.body,
+            title: translate(lang(sub.lang), message.title),
+            body: translate(lang(sub.lang), message.body, ...message.bodyArgs),
             url: `/r/${room.id}`,
             tag: message.key,
           }),

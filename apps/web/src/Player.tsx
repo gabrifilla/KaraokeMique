@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import type { Socket } from "socket.io-client";
 import type { Snapshot } from "../../../packages/contracts/src/index.js";
@@ -14,7 +15,9 @@ function loadYoutube() {
       youtubePromise = undefined;
       reject(
         new Error(
-          "O YouTube não respondeu. Verifique a rede e tente preparar novamente.",
+          tr(
+            "O YouTube não respondeu. Verifique a rede e tente preparar novamente.",
+          ),
         ),
       );
     }, 15000);
@@ -27,7 +30,7 @@ function loadYoutube() {
     s.onerror = () => {
       clearTimeout(timeout);
       youtubePromise = undefined;
-      reject(new Error("O player não carregou. Verifique a conexão."));
+      reject(new Error(tr("O player não carregou. Verifique a conexão.")));
     };
     document.head.append(s);
   }));
@@ -83,8 +86,12 @@ export function Player({
   const blockedNotice = () =>
     setNotice(
       apple
-        ? "O iPhone/iPad só libera o som com um toque: toque no botão ▶ do próprio vídeo. Depois disso, as próximas músicas começam sozinhas."
-        : "O navegador bloqueou o início com som. Toque em “Ativar som e iniciar” nesta tela para liberar a reprodução.",
+        ? tr(
+            "O iPhone/iPad só libera o som com um toque: toque no botão ▶ do próprio vídeo. Depois disso, as próximas músicas começam sozinhas.",
+          )
+        : tr(
+            "O navegador bloqueou o início com som. Toque em “Ativar som e iniciar” nesta tela para liberar a reprodução.",
+          ),
     );
   const requestPlay = () => {
     playRequestedAt.current = Date.now();
@@ -202,7 +209,9 @@ export function Player({
     clearTimeout(videoTimer.current);
     videoTimer.current = setTimeout(() => {
       setNotice(
-        "O vídeo não ficou pronto. O anfitrião pode cancelar por falha e tentar outro.",
+        tr(
+          "O vídeo não ficou pronto. O anfitrião pode cancelar por falha e tentar outro.",
+        ),
       );
       send("ERROR");
     }, 15000);
@@ -290,7 +299,7 @@ export function Player({
     }
   }, [room.state]);
   return (
-    <section className="player-area" aria-label="Reprodução do palco">
+    <section className="player-area" aria-label={tr("Reprodução do palco")}>
       {/* O quadro do player fica sempre montado para não perder o som liberado. */}
       <div
         className="player-frame"
@@ -300,8 +309,8 @@ export function Player({
         {demo && perfId && (
           <div className="demo-player">
             <span>🎤</span>
-            <h2>Player de demonstração</h2>
-            <p>Nenhum vídeo ou áudio real. Simule os eventos abaixo.</p>
+            <h2>{tr("Player de demonstração")}</h2>
+            <p>{tr("Nenhum vídeo ou áudio real. Simule os eventos abaixo.")}</p>
           </div>
         )}
       </div>
@@ -317,20 +326,22 @@ export function Player({
                   demo ? send("PLAYING") : requestPlay();
                 }}
               >
-                ▶ Ativar som e iniciar
+                {tr("▶ Ativar som e iniciar")}
               </button>
             )}
           {demo && room.state === "PLAYING" && !finaleOpen && (
             <button className="quiet" onClick={() => send("FINALE")}>
-              Simular reta final
+              {tr("Simular reta final")}
             </button>
           )}
           {demo && room.state === "PLAYING" && (
-            <button onClick={() => send("ENDED")}>Simular término</button>
+            <button onClick={() => send("ENDED")}>
+              {tr("Simular término")}
+            </button>
           )}
           {demo && ["PREPARING", "PLAYING", "PAUSED"].includes(room.state) && (
             <button className="quiet" onClick={() => send("ERROR")}>
-              Simular falha
+              {tr("Simular falha")}
             </button>
           )}
         </div>
@@ -338,14 +349,15 @@ export function Player({
         <div className="stage-welcome">
           <img
             src="/mascot/v3/welcome.webp"
-            alt="Mascote microfone dando boas-vindas"
+            alt={tr("Mascote microfone dando boas-vindas")}
           />
-          <p className="eyebrow">TODO MUNDO TEM SUA VEZ</p>
+          <p className="eyebrow">{tr("TODO MUNDO TEM SUA VEZ")}</p>
           <h1>
-            O próximo show
-            <br />é de vocês.
+            {tr("O próximo show")}
+            <br />
+            {tr("é de vocês.")}
           </h1>
-          <p>Entre pelo QR code, escolha uma música e solte a voz.</p>
+          <p>{tr("Entre pelo QR code, escolha uma música e solte a voz.")}</p>
         </div>
       )}
       {notice && (

@@ -34,6 +34,13 @@ import { prepareAutomatically } from "./auto-queue.js";
 import { deploymentOrigin, trustProxy } from "./deployment.js";
 import { serveFrontend } from "./frontend.js";
 import { notifyRoom, pushPublicKey } from "./push.js";
+import {
+  isLang,
+  translate,
+  type Lang,
+} from "../../../packages/i18n/src/index.js";
+/** Idioma pedido pelo aparelho (cabeçalho x-lang); português por padrão. */
+const langOf = (value: unknown): Lang => (isLang(value) ? value : "pt");
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { mode, search, suggestions, validateVideo } from "./youtube.js";
 import {
@@ -119,6 +126,7 @@ class Errors implements ExceptionFilter {
           error: e instanceof RuleError ? e.code : "INTERNAL_ERROR",
         }),
       );
+    const lang = langOf(req.headers["x-lang"]);
     res.status(status).json({
       error: {
         code:
@@ -131,7 +139,8 @@ class Errors implements ExceptionFilter {
                 : status < 500
                   ? "INVALID_REQUEST"
                   : "SERVICE_UNAVAILABLE",
-        message:
+        message: translate(
+          lang,
           e instanceof RuleError
             ? e.message
             : e instanceof ZodError
@@ -141,6 +150,7 @@ class Errors implements ExceptionFilter {
                 : status < 500
                   ? "Algo deu errado. Atualize a página e tente de novo."
                   : "O sistema está com instabilidade. Espere um pouco e tente de novo.",
+        ),
         retryable: status === 503,
         requestId: id,
       },
@@ -187,12 +197,13 @@ class Api {
           p256dh: z.string().min(1).max(200),
           auth: z.string().min(1).max(100),
         }),
+        lang: z.enum(["pt", "en"]).default("pt"),
       })
       .parse(body);
     await store.pool.query(
-      `INSERT INTO push_subscriptions(endpoint,room_id,person_id,p256dh,auth) VALUES($1,$2,$3,$4,$5)
-       ON CONFLICT(endpoint) DO UPDATE SET room_id=$2,person_id=$3,p256dh=$4,auth=$5,created_at=now()`,
-      [sub.endpoint, id, a.id, sub.keys.p256dh, sub.keys.auth],
+      `INSERT INTO push_subscriptions(endpoint,room_id,person_id,p256dh,auth,lang) VALUES($1,$2,$3,$4,$5,$6)
+       ON CONFLICT(endpoint) DO UPDATE SET room_id=$2,person_id=$3,p256dh=$4,auth=$5,lang=$6,created_at=now()`,
+      [sub.endpoint, id, a.id, sub.keys.p256dh, sub.keys.auth, sub.lang],
     );
     return { ok: true };
   }
@@ -603,7 +614,13 @@ app.use((req: Request, res: Response, next: () => void) => {
       req.headers["x-csrf-token"] !== req.cookies.k_csrf)
   ) {
     res.status(403).json({
-      error: { code: "CSRF", message: "Atualize a página para continuar." },
+      error: {
+        code: "CSRF",
+        message: translate(
+          langOf(req.headers["x-lang"]),
+          "Atualize a página para continuar.",
+        ),
+      },
     });
     return;
   }
@@ -634,7 +651,10 @@ io.use(async (socket, next) => {
   } catch {
     next(
       new Error(
-        "Seu acesso à sala expirou. Entre de novo pelo QR ou pelo código da sala.",
+        translate(
+          langOf(socket.handshake.auth?.lang),
+          "Seu acesso à sala expirou. Entre de novo pelo QR ou pelo código da sala.",
+        ),
       ),
     );
   }
@@ -750,7 +770,10 @@ io.on("connection", (socket) => {
       });
     } catch (e) {
       ack({
-        error: e instanceof RuleError ? e.message : "Reação inválida.",
+        error: translate(
+          langOf(socket.handshake.auth?.lang),
+          e instanceof RuleError ? e.message : "Reação inválida.",
+        ),
         code: e instanceof RuleError ? e.code : undefined,
       });
     }

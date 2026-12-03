@@ -1,26 +1,27 @@
+import { tr } from "./i18n";
 import { Icon } from "./Icons";
 
 export function PartyPreview() {
   return (
     <figure
       className="party-preview"
-      aria-label="Prévia ilustrativa de uma sala de karaokê"
+      aria-label={tr("Prévia ilustrativa de uma sala de karaokê")}
     >
       <div className="preview-header">
-        <span className="preview-room">Sábado com a galera</span>
+        <span className="preview-room">{tr("Sábado com a galera")}</span>
         <span className="preview-live">
-          <i /> A festa tá on
+          <i /> {tr("A festa tá on")}
         </span>
       </div>
       <div className="preview-stage">
         <div className="preview-stage-copy">
           <span className="preview-badge">
-            <Icon name="mic" /> O palco é seu
+            <Icon name="mic" /> {tr("O palco é seu")}
           </span>
           <h2>
-            Solta a voz,
+            {tr("Solta a voz,")}
             <br />
-            <em>pede Bis.</em>
+            <em>{tr("pede Bis.")}</em>
           </h2>
           <span className="preview-wave" aria-hidden="true">
             {Array.from({ length: 18 }, (_, i) => (
@@ -35,7 +36,7 @@ export function PartyPreview() {
         </div>
         <img
           src="/mascot/v3/welcome.webp"
-          alt="Mascote microfone pronto para a festa"
+          alt={tr("Mascote microfone pronto para a festa")}
         />
         <span className="preview-spark spark-one" aria-hidden="true">
           ✦
@@ -46,8 +47,8 @@ export function PartyPreview() {
       </div>
       <div className="preview-queue">
         <div className="preview-queue-title">
-          <span>Próximas vozes</span>
-          <span>Todo mundo tem sua vez</span>
+          <span>{tr("Próximas vozes")}</span>
+          <span>{tr("Todo mundo tem sua vez")}</span>
         </div>
         <div className="preview-track">
           <span className="preview-position">01</span>
@@ -55,10 +56,10 @@ export function PartyPreview() {
             <Icon name="music" />
           </span>
           <div>
-            <strong>Sua música favorita</strong>
-            <small>Você é o próximo!</small>
+            <strong>{tr("Sua música favorita")}</strong>
+            <small>{tr("Você é o próximo!")}</small>
           </div>
-          <span className="preview-turn">Sua vez</span>
+          <span className="preview-turn">{tr("Sua vez")}</span>
         </div>
         <div className="preview-track">
           <span className="preview-position">02</span>
@@ -66,25 +67,28 @@ export function PartyPreview() {
             <Icon name="music" />
           </span>
           <div>
-            <strong>Mais um hit da noite</strong>
-            <small>Marina</small>
+            <strong>{tr("Mais um hit da noite")}</strong>
+            <small>{tr("Marina")}</small>
           </div>
-          <span className="preview-duration">Na fila</span>
+          <span className="preview-duration">{tr("Na fila")}</span>
         </div>
       </div>
-      <div className="preview-reactions" aria-label="Reações ilustrativas">
+      <div
+        className="preview-reactions"
+        aria-label={tr("Reações ilustrativas")}
+      >
         <span>👏</span>
         <span>🔥</span>
         <span>💜</span>
         <span>🎉</span>
         <p>
-          Quem assiste também
+          {tr("Quem assiste também")}
           <br />
-          faz parte do show.
+          {tr("faz parte do show.")}
         </p>
       </div>
       <figcaption>
-        Prévia ilustrativa · a sua sala vai ter a cara da sua galera.
+        {tr("Prévia ilustrativa · a sua sala vai ter a cara da sua galera.")}
       </figcaption>
     </figure>
   );

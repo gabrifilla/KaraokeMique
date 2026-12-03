@@ -1,3 +1,5 @@
+import { tr } from "./i18n";
+import { LangToggle } from "./LangToggle";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
@@ -50,13 +52,17 @@ export function TvSetup() {
     : "";
   return (
     <main className="tv-setup narrow">
-      <Brand />
+      <div className="tv-setup-top">
+        <Brand />
+        <LangToggle />
+      </div>
       <section className="card">
-        <p className="eyebrow">ESTA TELA VAI SER O PALCO</p>
-        <h1>Aponte a câmera do celular para o QR</h1>
+        <p className="eyebrow">{tr("ESTA TELA VAI SER O PALCO")}</p>
+        <h1>{tr("Aponte a câmera do celular para o QR")}</h1>
         <p>
-          A sala é criada no celular e esta TV liga sozinha. Não precisa digitar
-          nada aqui.
+          {tr(
+            "A sala é criada no celular e esta TV liga sozinha. Não precisa digitar nada aqui.",
+          )}
         </p>
         {pairing && (
           <>
@@ -64,21 +70,23 @@ export function TvSetup() {
               <QRCodeSVG value={url} size={220} marginSize={3} />
             </div>
             <p>
-              Sem câmera? No celular, toque em <strong>Ligar a TV</strong> e
-              digite:
+              {tr("Sem câmera? No celular, toque em")}{" "}
+              <strong>{tr("Ligar a TV")}</strong> {tr("e digite:")}
             </p>
             <strong className="tv-code">{pairing.code}</strong>
             <small>
-              Válido por {Math.ceil(remaining / 60)} min · aguardando
-              autorização do anfitrião
+              {tr("Válido por")} {Math.ceil(remaining / 60)}{" "}
+              {tr("min · aguardando autorização do anfitrião")}
             </small>
           </>
         )}
         {error && <p role="alert">{error}</p>}
         {error && (
-          <button onClick={() => location.reload()}>Gerar outro código</button>
+          <button onClick={() => location.reload()}>
+            {tr("Gerar outro código")}
+          </button>
         )}
-        <Link to="/stage/pair">Usar um código autorizado</Link>
+        <Link to="/stage/pair">{tr("Usar um código autorizado")}</Link>
       </section>
     </main>
   );
@@ -116,10 +124,10 @@ export function ApproveTv() {
   return (
     <main className="narrow">
       <section className="card">
-        <p className="eyebrow">LIGAR A TV</p>
-        <h1>Qual festa vai aparecer na TV?</h1>
+        <p className="eyebrow">{tr("LIGAR A TV")}</p>
+        <h1>{tr("Qual festa vai aparecer na TV?")}</h1>
         <p>
-          Confirme se a TV mostra o código <strong>{code}</strong>.
+          {tr("Confirme se a TV mostra o código")} <strong>{code}</strong>.
         </p>
         {rooms.map((room) => (
           <button
@@ -137,11 +145,11 @@ export function ApproveTv() {
               }
             }}
           >
-            Mostrar {room.name} na TV
+            {tr("Mostrar")} {room.name} {tr("na TV")}
           </button>
         ))}
         <Link className="button secondary" to={createUrl}>
-          Criar uma festa nova
+          {tr("Criar uma festa nova")}
         </Link>
         {error && <p role="alert">{error}</p>}
       </section>
@@ -185,16 +193,18 @@ export function StageSetup({
   }
   return (
     <section className="card stage-setup">
-      <p className="eyebrow">PALCO E TV</p>
-      <h2>Onde a galera vai cantar?</h2>
+      <p className="eyebrow">{tr("PALCO E TV")}</p>
+      <h2>{tr("Onde a galera vai cantar?")}</h2>
       <button disabled={busy} onClick={() => void openHere()}>
-        Usar esta tela como palco
+        {tr("Usar esta tela como palco")}
       </button>
-      <h3>Ligar a TV</h3>
+      <h3>{tr("Ligar a TV")}</h3>
       <p>
-        Na TV, abra o site do Karaoke Míque e escolha{" "}
-        <strong>Usar como palco</strong>. Aponte a câmera do celular para o QR
-        que aparecer, ou digite abaixo o número mostrado na TV.
+        {tr("Na TV, abra o site do Karaoke Míque e escolha")}{" "}
+        <strong>{tr("Usar como palco")}</strong>
+        {tr(
+          ". Aponte a câmera do celular para o QR que aparecer, ou digite abaixo o número mostrado na TV.",
+        )}
       </p>
       <form
         data-tour="tv"
@@ -204,7 +214,9 @@ export function StageSetup({
           setError("");
           try {
             await api(`/rooms/${id}/connect-tv`, { code });
-            setFeedback("TV autorizada! Ela abrirá o palco automaticamente.");
+            setFeedback(
+              tr("TV autorizada! Ela abrirá o palco automaticamente."),
+            );
           } catch (e) {
             setError((e as Error).message);
           } finally {
@@ -213,7 +225,7 @@ export function StageSetup({
         }}
       >
         <label>
-          Número que aparece na TV
+          {tr("Número que aparece na TV")}
           <input
             inputMode="numeric"
             pattern="[0-9]{6}"
@@ -223,16 +235,17 @@ export function StageSetup({
             required
           />
         </label>
-        <button disabled={busy}>Ligar a TV</button>
+        <button disabled={busy}>{tr("Ligar a TV")}</button>
       </form>
       <Link to="/stage/tv" target="_blank">
-        Abrir modo TV em outra aba
+        {tr("Abrir modo TV em outra aba")}
       </Link>
       <details>
-        <summary>Outras formas de conectar</summary>
+        <summary>{tr("Outras formas de conectar")}</summary>
         <p>
-          Código autorizado: válido por dois minutos, uso único. Substitui o
-          palco anterior.
+          {tr(
+            "Código autorizado: válido por dois minutos, uso único. Substitui o palco anterior.",
+          )}
         </p>
         <button
           disabled={busy}
@@ -252,25 +265,27 @@ export function StageSetup({
             }
           }}
         >
-          Autorizar palco
+          {tr("Autorizar palco")}
         </button>
         {pairCode && (
           <>
             <code className="pair-code">{pairCode}</code>
-            <Link to="/stage/pair">Digitar código autorizado no palco</Link>
+            <Link to="/stage/pair">
+              {tr("Digitar código autorizado no palco")}
+            </Link>
           </>
         )}
         {development && (
           <p>
-            Desenvolvimento:{" "}
+            {tr("Desenvolvimento:")}{" "}
             <a
               href={`/stage/pair?roomCode=${roomCode}`}
               target="_blank"
               rel="noreferrer"
             >
-              Abrir palco de desenvolvimento
+              {tr("Abrir palco de desenvolvimento")}
             </a>{" "}
-            e usar qualquer código não vazio.
+            {tr("e usar qualquer código não vazio.")}
           </p>
         )}
       </details>

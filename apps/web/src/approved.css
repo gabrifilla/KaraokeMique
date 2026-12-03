@@ -1470,3 +1470,28 @@ h2 {
 .gif-grid[data-disabled] {
   opacity: 0.45;
 }
+.landing-header nav {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.landing-header .header-join {
+  white-space: nowrap;
+}
+.lang-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-weight: 600;
+}
+.lang-setting .lang-toggle {
+  min-height: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}

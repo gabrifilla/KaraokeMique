@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { useEffect, useState } from "react";
 import type { PublicPerformance } from "../../../packages/contracts/src/index.js";
 import {
@@ -14,10 +15,10 @@ const format = (value: number) =>
     maximumFractionDigits: 1,
   });
 const descriptions = {
-  confused: "Mascote confuso, perguntando por que ninguém votou",
-  encouraging: "Mascote sorrindo e dando um sinal de incentivo",
-  groove: "Mascote feliz, dançando",
-  celebration: "Mascote comemorando com as mãos para cima",
+  confused: tr("Mascote confuso, perguntando por que ninguém votou"),
+  encouraging: tr("Mascote sorrindo e dando um sinal de incentivo"),
+  groove: tr("Mascote feliz, dançando"),
+  celebration: tr("Mascote comemorando com as mãos para cima"),
 };
 
 export function ScoreResult({
@@ -95,10 +96,10 @@ export function ScoreResult({
       className="result card score-result"
       data-phase={revealed ? "revealed" : "revealing"}
       data-mood={revealed ? feedback.mood : "suspense"}
-      aria-label={`Resultado de ${singer}`}
+      aria-label={tr("Resultado de {0}", singer)}
     >
       <p className="result-intro">
-        {singer} cantou <span>{song}</span>
+        {singer} {tr("cantou")} <span>{song}</span>
       </p>
       <div className="score-scene">
         <strong
@@ -107,7 +108,7 @@ export function ScoreResult({
         >
           {average === null
             ? revealed
-              ? "Sem notas"
+              ? tr("Sem notas")
               : "…"
             : format(revealed ? average : animatedScore(average, elapsed))}
         </strong>
@@ -118,15 +119,17 @@ export function ScoreResult({
         />
       </div>
       <p className="result-phrase">
-        {revealed ? feedback.phrase : "Segura o microfone… a nota tá chegando!"}
+        {revealed
+          ? feedback.phrase
+          : tr("Segura o microfone… a nota tá chegando!")}
       </p>
       <span className="score-sr-only" role="status">
         {revealed
-          ? `${average === null ? "Sem notas nesta apresentação" : `Nota final: ${format(average)}`}. ${feedback.phrase}`
-          : "Revelando o resultado da apresentação"}
+          ? `${average === null ? tr("Sem notas nesta apresentação") : tr("Nota final: {0}", format(average))}. ${feedback.phrase}`
+          : tr("Revelando o resultado da apresentação")}
       </span>
       {performance.round?.reason === "ROOM_CLOSED" && (
-        <small>Finalizada pelo encerramento da sala</small>
+        <small>{tr("Finalizada pelo encerramento da sala")}</small>
       )}
     </section>
   );

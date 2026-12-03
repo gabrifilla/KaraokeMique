@@ -1,3 +1,5 @@
+import { lang, tr } from "./i18n";
+import { LangToggle } from "./LangToggle";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -64,14 +66,14 @@ const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
 });
 const stateNames: Record<string, string> = {
-  LOBBY: "A festa vai começar",
-  PREPARING: "Prepare o microfone",
-  PLAYING: "É hora do show",
-  PAUSED: "Uma pausa para respirar",
-  VOTING: "O palco é de vocês. Vote!",
-  RESULTS: "Aplausos para essa voz",
-  RECOVERY: "Vamos recuperar o palco",
-  CLOSED: "Foi bom demais!",
+  LOBBY: tr("A festa vai começar"),
+  PREPARING: tr("Prepare o microfone"),
+  PLAYING: tr("É hora do show"),
+  PAUSED: tr("Uma pausa para respirar"),
+  VOTING: tr("O palco é de vocês. Vote!"),
+  RESULTS: tr("Aplausos para essa voz"),
+  RECOVERY: tr("Vamos recuperar o palco"),
+  CLOSED: tr("Foi bom demais!"),
 };
 const avatars = ["🎤", "🌟", "🎸", "🪩", "🎧"];
 const STAGE_RESET_MS = 20000;
@@ -97,8 +99,8 @@ function LargeTextToggle() {
       type="button"
       className="quiet text-size-toggle"
       aria-pressed={large}
-      aria-label="Letras grandes"
-      title="Letras grandes"
+      aria-label={tr("Letras grandes")}
+      title={tr("Letras grandes")}
       onClick={() => {
         const next = !large;
         setLarge(next);
@@ -110,7 +112,7 @@ function LargeTextToggle() {
         }
       }}
     >
-      <span aria-hidden="true">Aa</span>
+      <span aria-hidden="true">{tr("Aa")}</span>
     </button>
   );
 }
@@ -135,10 +137,10 @@ function Confirm({
           <AlertDialog.Description>{children}</AlertDialog.Description>
           <div className="actions">
             <AlertDialog.Cancel asChild>
-              <button className="quiet">Voltar</button>
+              <button className="quiet">{tr("Voltar")}</button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <button onClick={onConfirm}>Confirmar</button>
+              <button onClick={onConfirm}>{tr("Confirmar")}</button>
             </AlertDialog.Action>
           </div>
         </AlertDialog.Content>
@@ -213,15 +215,16 @@ function Entrance() {
     >
       <header className="landing-header">
         <Brand />
-        <nav aria-label="Navegação inicial">
+        <nav aria-label={tr("Navegação inicial")}>
+          <LangToggle />
           <LargeTextToggle />
           {!isNew && !isJoin && (
             <a className="header-how" href="#como-funciona">
-              Como funciona
+              {tr("Como funciona")}
             </a>
           )}
           <Link className="header-join" to={isJoin ? "/rooms/new" : "/join"}>
-            {isJoin ? "Criar uma sala" : "Entrar com código"}
+            {isJoin ? tr("Criar uma sala") : tr("Entrar com código")}
             <Icon name="arrow" />
           </Link>
         </nav>
@@ -232,38 +235,45 @@ function Entrance() {
             <Icon name="mic" />
             {isNew
               ? fromTv
-                ? "SÓ FALTA SEU NOME. A TV LIGA SOZINHA."
-                : "UMA SALA. TODO MUNDO JUNTO."
+                ? tr("SÓ FALTA SEU NOME. A TV LIGA SOZINHA.")
+                : tr("UMA SALA. TODO MUNDO JUNTO.")
               : isJoin
-                ? "SEU LUGAR NA FESTA TÁ GUARDADO."
-                : "KARAOKÊ COM A SUA GALERA"}
+                ? tr("SEU LUGAR NA FESTA TÁ GUARDADO.")
+                : tr("KARAOKÊ COM A SUA GALERA")}
           </p>
           <h1>
             {isNew ? (
               <>
-                O palco tá pronto.
+                {tr("O palco tá pronto.")}
                 <br />
-                <em>Chama a galera.</em>
+                <em>{tr("Chama a galera.")}</em>
               </>
             ) : isJoin ? (
               <>
-                A festa fica melhor
+                {tr("A festa fica melhor")}
                 <br />
-                <em>com a sua voz.</em>
+                <em>{tr("com a sua voz.")}</em>
               </>
             ) : (
               <>
-                A próxima música
-                <br />é a <em>sua.</em>
+                {tr("A próxima música")}
+                <br />
+                {tr("é a")} <em>{tr("sua.")}</em>
               </>
             )}
           </h1>
           <p className="hero-copy">
             {isNew
-              ? "Crie sua sala, conecte uma tela e compartilhe o QR code. Cada amigo escolhe suas músicas pelo celular."
+              ? tr(
+                  "Crie sua sala, conecte uma tela e compartilhe o QR code. Cada amigo escolhe suas músicas pelo celular.",
+                )
               : isJoin
-                ? "Entre com seu apelido, escolha uma música e prepare o seu show. A fila cuida para todo mundo cantar."
-                : "Uma tela vira o palco. Seu celular vira o controle. Junte os amigos para cantar, dar notas e pedir bis."}
+                ? tr(
+                    "Entre com seu apelido, escolha uma música e prepare o seu show. A fila cuida para todo mundo cantar.",
+                  )
+                : tr(
+                    "Uma tela vira o palco. Seu celular vira o controle. Junte os amigos para cantar, dar notas e pedir bis.",
+                  )}
           </p>
           {!isNew && !isJoin ? (
             <>
@@ -271,22 +281,22 @@ function Entrance() {
                 <div className="back-to-party">
                   {myRooms.data.map((r) => (
                     <Link key={r.id} className="button" to={`/r/${r.id}`}>
-                      🎤 Voltar pra festa {r.name}
+                      {tr("🎤 Voltar pra festa")} {r.name}
                     </Link>
                   ))}
                 </div>
               )}
               <div className="actions hero-actions">
                 <Link className="button" to="/rooms/new">
-                  Criar uma sala
+                  {tr("Criar uma sala")}
                   <Icon name="arrow" />
                 </Link>
                 <Link className="button secondary" to="/join">
-                  Tenho um código
+                  {tr("Tenho um código")}
                 </Link>
                 <InstallButton className="button secondary" />
                 <Link className="button secondary" to="/stage/tv">
-                  Usar como palco
+                  {tr("Usar como palco")}
                 </Link>
               </div>
               <div className="hero-note">
@@ -297,9 +307,9 @@ function Entrance() {
                   <i>+</i>
                 </span>
                 <p>
-                  Sem instalar nada.
+                  {tr("Sem instalar nada.")}
                   <br />
-                  <strong>É só entrar e soltar a voz.</strong>
+                  <strong>{tr("É só entrar e soltar a voz.")}</strong>
                 </p>
               </div>
             </>
@@ -307,13 +317,14 @@ function Entrance() {
             <div className="entry-companion">
               <img
                 src="/mascot/v3/welcome.webp"
-                alt="Mascote microfone esperando a galera"
+                alt={tr("Mascote microfone esperando a galera")}
               />
               <div>
-                <strong>Todo mundo tem sua vez.</strong>
+                <strong>{tr("Todo mundo tem sua vez.")}</strong>
                 <p>
-                  Escolha. Cante. Aplauda.
-                  <br />E bora para a próxima!
+                  {tr("Escolha. Cante. Aplauda.")}
+                  <br />
+                  {tr("E bora para a próxima!")}
                 </p>
               </div>
             </div>
@@ -324,12 +335,12 @@ function Entrance() {
             <form className="entry-form card" onSubmit={submit}>
               <h2>
                 {isNew
-                  ? "Vamos abrir o palco?"
-                  : invite.data?.name || "Entre na festa"}
+                  ? tr("Vamos abrir o palco?")
+                  : invite.data?.name || tr("Entre na festa")}
               </h2>
               {isJoin && (
                 <label>
-                  Código da sala
+                  {tr("Código da sala")}
                   <input
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -342,9 +353,9 @@ function Entrance() {
               )}
               {isNew && (
                 <label>
-                  Nome da sala
+                  {tr("Nome da sala")}
                   <input
-                    placeholder="Sábado lá em casa"
+                    placeholder={tr("Sábado lá em casa")}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={60}
@@ -352,9 +363,9 @@ function Entrance() {
                 </label>
               )}
               <label>
-                Como a galera te chama?
+                {tr("Como a galera te chama?")}
                 <input
-                  placeholder="Seu apelido"
+                  placeholder={tr("Seu apelido")}
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
                   required
@@ -363,12 +374,12 @@ function Entrance() {
                   autoComplete="nickname"
                 />
               </label>
-              <div className="avatar-row" aria-label="Escolha seu avatar">
+              <div className="avatar-row" aria-label={tr("Escolha seu avatar")}>
                 {avatars.map((a) => (
                   <button
                     key={a}
                     type="button"
-                    aria-label={`Avatar ${a}`}
+                    aria-label={tr("Avatar {0}", a)}
                     aria-pressed={avatar === a}
                     className={avatar === a ? "selected" : "quiet"}
                     onClick={() => setAvatar(a)}
@@ -378,18 +389,19 @@ function Entrance() {
                 ))}
               </div>
               <small>
-                Quem cantou menos canta antes. A galera dá nota de 0 a 10 e
-                ninguém vota em si. Se todo mundo der 10, rola bis.
+                {tr(
+                  "Quem cantou menos canta antes. A galera dá nota de 0 a 10 e ninguém vota em si. Se todo mundo der 10, rola bis.",
+                )}
               </small>
               <button disabled={busy || invite.data?.open === false}>
                 {busy
-                  ? "Preparando…"
+                  ? tr("Preparando…")
                   : isNew
-                    ? "Criar minha sala"
-                    : "Entrar na sala"}
+                    ? tr("Criar minha sala")
+                    : tr("Entrar na sala")}
               </button>
               {invite.data?.open === false && (
-                <p>Esta sala está fechada para entradas.</p>
+                <p>{tr("Esta sala está fechada para entradas.")}</p>
               )}
             </form>
             {(error || invite.error) && (
@@ -406,11 +418,11 @@ function Entrance() {
         <section
           className="how-it-works"
           id="como-funciona"
-          aria-label="Como funciona"
+          aria-label={tr("Como funciona")}
         >
           <div className="how-heading">
-            <h2>É só chegar e soltar a voz.</h2>
-            <p>Três passos para transformar o encontro em show.</p>
+            <h2>{tr("É só chegar e soltar a voz.")}</h2>
+            <p>{tr("Três passos para transformar o encontro em show.")}</p>
           </div>
           <ol>
             <li>
@@ -422,8 +434,8 @@ function Entrance() {
                 loading="lazy"
               />
               <div>
-                <h3>Abre a sala</h3>
-                <p>Conecte o palco à TV ou ao computador.</p>
+                <h3>{tr("Abre a sala")}</h3>
+                <p>{tr("Conecte o palco à TV ou ao computador.")}</p>
               </div>
             </li>
             <li>
@@ -435,8 +447,8 @@ function Entrance() {
                 loading="lazy"
               />
               <div>
-                <h3>Junta a galera</h3>
-                <p>Cada pessoa entra pelo QR, com o próprio celular.</p>
+                <h3>{tr("Junta a galera")}</h3>
+                <p>{tr("Cada pessoa entra pelo QR, com o próprio celular.")}</p>
               </div>
             </li>
             <li>
@@ -448,15 +460,19 @@ function Entrance() {
                 loading="lazy"
               />
               <div>
-                <h3>Solta a voz</h3>
-                <p>Cante, mande reações e dê nota pra quem acabou de cantar.</p>
+                <h3>{tr("Solta a voz")}</h3>
+                <p>
+                  {tr(
+                    "Cante, mande reações e dê nota pra quem acabou de cantar.",
+                  )}
+                </p>
               </div>
             </li>
           </ol>
           <div className="tutorial-invite">
-            <p>Ainda não conseguiu?</p>
+            <p>{tr("Ainda não conseguiu?")}</p>
             <Link className="button secondary" to="/tutorial">
-              Ver tutorial completo
+              {tr("Ver tutorial completo")}
               <Icon name="arrow" />
             </Link>
           </div>
@@ -502,27 +518,28 @@ function Pair() {
           }
         }}
       >
-        <p className="eyebrow">TELA COMPARTILHADA</p>
-        <h1>Conecte o palco</h1>
+        <p className="eyebrow">{tr("TELA COMPARTILHADA")}</p>
+        <h1>{tr("Conecte o palco")}</h1>
         {developmentPairing && (
           <>
             <p className="notice">
-              Desenvolvimento: informe a sala e use qualquer código de palco não
-              vazio. Em produção, o código autorizado é obrigatório.
+              {tr(
+                "Desenvolvimento: informe a sala e use qualquer código de palco não vazio. Em produção, o código autorizado é obrigatório.",
+              )}
             </p>
             <label>
-              Código da sala (desenvolvimento)
+              {tr("Código da sala (desenvolvimento)")}
               <input
                 value={roomCode}
                 onChange={(e) => setRoomCode(e.target.value)}
                 maxLength={8}
-                placeholder="Código de 8 caracteres da sala"
+                placeholder={tr("Código de 8 caracteres da sala")}
               />
             </label>
           </>
         )}
         <label>
-          Código autorizado pelo anfitrião
+          {tr("Código autorizado pelo anfitrião")}
           <input
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -530,7 +547,7 @@ function Pair() {
             maxLength={developmentPairing ? 128 : 24}
           />
         </label>
-        <button disabled={busy}>Conectar esta tela</button>
+        <button disabled={busy}>{tr("Conectar esta tela")}</button>
         {error && <p role="alert">{error}</p>}
       </form>
     </main>
@@ -558,7 +575,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
   useEffect(() => {
     // Volta da criação da sala pelo QR da TV: confirma que ela ligou.
     if (new URLSearchParams(location.search).get("tv") === "ligada") {
-      setFeedback("📺 TV ligada! A festa já aparece na tela grande.");
+      setFeedback(tr("📺 TV ligada! A festa já aparece na tela grande."));
       navigate(location.pathname, { replace: true });
     }
   }, []);
@@ -645,7 +662,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
     setRoom(undefined);
     setError("");
     const s = io({
-      auth: { roomId: id, stage },
+      auth: { roomId: id, stage, lang },
       autoConnect: false,
       transports: ["websocket", "polling"],
     });
@@ -659,7 +676,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
     s.on("connect_error", () => {
       setOnline(false);
       setError(
-        "Não conseguimos abrir a sala neste celular. Confira a internet ou entre de novo pelo QR da TV.",
+        tr(
+          "Não conseguimos abrir a sala neste celular. Confira a internet ou entre de novo pelo QR da TV.",
+        ),
       );
     });
     s.on("room.state", applySnapshot);
@@ -765,7 +784,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
   ) {
     if (!online)
       throw new Error(
-        "Sem internet agora. Confira o Wi-Fi ou os dados móveis; reconectamos sozinhos.",
+        tr(
+          "Sem internet agora. Confira o Wi-Fi ou os dados móveis; reconectamos sozinhos.",
+        ),
       );
     if (!silent) setBusy(true);
     setError("");
@@ -776,7 +797,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
         payload,
       });
       if (r.snapshot) applySnapshot(r.snapshot);
-      if (kind === "REMOVE_SONG") setFeedback("Música removida da fila.");
+      if (kind === "REMOVE_SONG") setFeedback(tr("Música removida da fila."));
       return r;
     } catch (e) {
       setError((e as Error).message);
@@ -803,7 +824,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
           s.status === "WAITING",
       )
       .sort((a, b) => b.seq - a.seq)[0];
-    setFeedback(`✓ “${title}” entrou na fila!`);
+    setFeedback(tr("✓ “{0}” entrou na fila!", title));
     setUndoSong(mine?.id);
   }
   const host = room?.me.role === "member" && room?.hostId === room?.me.id;
@@ -885,10 +906,10 @@ function RoomView({ stage = false }: { stage?: boolean }) {
     if (document.hidden)
       document.title =
         alertKind === "turn"
-          ? "🎤 É a sua vez!"
+          ? tr("🎤 É a sua vez!")
           : alertKind === "vote"
-            ? "⭐ Hora de votar!"
-            : "⏭️ Você é o próximo!";
+            ? tr("⭐ Hora de votar!")
+            : tr("⏭️ Você é o próximo!");
     const restore = () => {
       if (!document.hidden) document.title = original;
     };
@@ -929,8 +950,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
         const perf = latest.current?.current?.id;
         if (err)
           setReactionFeedback({
-            message:
+            message: tr(
               "Reação não confirmada. Confira a internet e tente de novo.",
+            ),
             tone: "error",
           });
         else if (r.error) {
@@ -943,18 +965,18 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             message:
               type === "GIF"
                 ? r.gifsLeft === 0
-                  ? "GIF enviado · esse foi seu último GIF nesta música"
+                  ? tr("GIF enviado · esse foi seu último GIF nesta música")
                   : r.gifsLeft === 1
-                    ? "GIF enviado · você ainda tem 1 GIF nesta música"
-                    : "GIF enviado"
-                : "Reação enviada",
+                    ? tr("GIF enviado · você ainda tem 1 GIF nesta música")
+                    : tr("GIF enviado")
+                : tr("Reação enviada"),
           });
         }
       });
   }
   const inviteCard = room && (
     <section className="invite card">
-      <p className="eyebrow">ESCANEIE PARA ENTRAR</p>
+      <p className="eyebrow">{tr("ESCANEIE PARA ENTRAR")}</p>
       <div className="qr">
         <QRCodeSVG value={inviteUrl} size={184} level="M" marginSize={3} />
       </div>
@@ -962,8 +984,8 @@ function RoomView({ stage = false }: { stage?: boolean }) {
       <a className="invite-link" href={inviteUrl}>
         {inviteUrl}
       </a>
-      <p>Seu celular é o controle da festa.</p>
-      {!room.settings.entry && <small>Novas entradas pausadas</small>}
+      <p>{tr("Seu celular é o controle da festa.")}</p>
+      {!room.settings.entry && <small>{tr("Novas entradas pausadas")}</small>}
     </section>
   );
   function result(p: PublicPerformance, live = false) {
@@ -975,7 +997,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
         singer={singer?.name || "Participante"}
         song={
           room?.songs.find((s) => s.id === p.songId)?.video.title ||
-          "uma música"
+          tr("uma música")
         }
         animate={live && tab !== "summary" && room?.state === "RESULTS"}
         serverNow={Date.now() + offset.current}
@@ -988,11 +1010,11 @@ function RoomView({ stage = false }: { stage?: boolean }) {
       <main className="narrow">
         <Brand />
         <div className="card">
-          <h1>Preparando sua sala…</h1>
+          <h1>{tr("Preparando sua sala…")}</h1>
           {error && <p role="alert">{error}</p>}
-          <Link to="/join">Entrar com um código</Link>
+          <Link to="/join">{tr("Entrar com um código")}</Link>
           <button onClick={() => window.location.reload()}>
-            Tentar novamente
+            {tr("Tentar novamente")}
           </button>
         </div>
       </main>
@@ -1019,7 +1041,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             <button
               key={n}
               data-score={n}
-              aria-label={`Nota ${n}`}
+              aria-label={tr("Nota {0}", n)}
               aria-pressed={chosen}
               className={chosen ? "selected" : "quiet"}
               disabled={!online || votingClosed}
@@ -1039,37 +1061,48 @@ function RoomView({ stage = false }: { stage?: boolean }) {
       </div>
       <p role="status" className="vote-status">
         {room.myVote !== undefined
-          ? `✓ Sua nota: ${room.myVote}. Mudou de ideia? É só tocar em outra.`
-          : "Toque na nota. Dá pra trocar enquanto a votação estiver aberta."}
+          ? tr(
+              "✓ Sua nota: {0}. Mudou de ideia? É só tocar em outra.",
+              room.myVote,
+            )
+          : tr(
+              "Toque na nota. Dá pra trocar enquanto a votação estiver aberta.",
+            )}
       </p>
     </>
   ) : room.myVote !== undefined ? (
-    <p role="status">✓ Sua nota: {room.myVote}</p>
+    <p role="status">
+      {tr("✓ Sua nota:")} {room.myVote}
+    </p>
   ) : (
     <p>
       {room.current?.singerId === room.me.id
-        ? "Aproveite os aplausos! O cantor não vota."
-        : "Você acompanha esta rodada. Vote na próxima!"}
+        ? tr("Aproveite os aplausos! O cantor não vota.")
+        : tr("Você acompanha esta rodada. Vote na próxima!")}
     </p>
   );
   const voting = (
-    <section className="card vote" aria-label="Votação da apresentação">
+    <section className="card vote" aria-label={tr("Votação da apresentação")}>
       <p className="eyebrow">
-        {singer?.name} {earlyVoting ? "TÁ NA RETA FINAL" : "DEU UM SHOW"}
+        {singer?.name}{" "}
+        {earlyVoting ? tr("TÁ NA RETA FINAL") : tr("DEU UM SHOW")}
       </p>
-      <h2>{stage ? "Vote pelo celular" : "Qual nota essa voz merece?"}</h2>
+      <h2>
+        {stage ? tr("Vote pelo celular") : tr("Qual nota essa voz merece?")}
+      </h2>
       {earlyVoting ? (
         <p className="countdown-note" role="status">
-          Votação aberta! Fecha 10 segundos depois que a música acabar.
+          {tr("Votação aberta! Fecha 10 segundos depois que a música acabar.")}
         </p>
       ) : (
-        <div className="countdown" aria-label="Tempo restante">
+        <div className="countdown" aria-label={tr("Tempo restante")}>
           {Math.max(0, Math.ceil(((round?.deadline || 0) - clock) / 1000))}
-          <small> segundos</small>
+          <small> {tr("segundos")}</small>
         </div>
       )}
       <p>
-        {round?.received} de {round?.eligibleCount} votos recebidos
+        {round?.received} {tr("de")} {round?.eligibleCount}{" "}
+        {tr("votos recebidos")}
       </p>
       {!stage && voteControls}
     </section>
@@ -1084,27 +1117,30 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             .then(setPush)
             .catch(() =>
               setError(
-                "Não deu para ligar os avisos neste celular. Tente de novo mais tarde.",
+                tr(
+                  "Não deu para ligar os avisos neste celular. Tente de novo mais tarde.",
+                ),
               ),
             )
         }
       >
-        🔔 Me avise quando for minha vez
+        {tr("🔔 Me avise quando for minha vez")}
       </button>
     ) : push === "on" ? (
       <p className="action-push-note">
-        🔔 Avisos ligados: a gente te chama quando chegar sua vez.
+        {tr("🔔 Avisos ligados: a gente te chama quando chegar sua vez.")}
       </p>
     ) : push === "install" ? (
       <p className="action-push-note">
-        📲 No iPhone, para receber avisos com a tela bloqueada: toque em{" "}
-        <strong>Compartilhar</strong> e depois em{" "}
-        <strong>Adicionar à Tela de Início</strong>.
+        {tr("📲 No iPhone, para receber avisos com a tela bloqueada: toque em")}{" "}
+        <strong>{tr("Compartilhar")}</strong> {tr("e depois em")}{" "}
+        <strong>{tr("Adicionar à Tela de Início")}</strong>.
       </p>
     ) : push === "denied" ? (
       <p className="action-push-note">
-        As notificações estão bloqueadas neste navegador. Libere nas
-        configurações para receber avisos.
+        {tr(
+          "As notificações estão bloqueadas neste navegador. Libere nas configurações para receber avisos.",
+        )}
       </p>
     ) : null;
   const myQueueIndex = room.queue.findIndex((s) => s.personId === room.me.id);
@@ -1127,17 +1163,19 @@ function RoomView({ stage = false }: { stage?: boolean }) {
       <section
         className="action-card"
         data-kind={actionKind}
-        aria-label="O que fazer agora"
+        aria-label={tr("O que fazer agora")}
       >
         {actionKind === "choose" && (
           <>
-            <p className="action-eyebrow">Sua vez de brilhar</p>
-            <h2>Qual música você quer cantar?</h2>
+            <p className="action-eyebrow">{tr("Sua vez de brilhar")}</p>
+            <h2>{tr("Qual música você quer cantar?")}</h2>
             <p>
-              Escolha uma e entre na fila. A TV avisa quando chegar sua vez.
+              {tr(
+                "Escolha uma e entre na fila. A TV avisa quando chegar sua vez.",
+              )}
             </p>
             <Link className="button action-main" to={`/r/${id}/search`}>
-              🎤 Escolher música
+              {tr("🎤 Escolher música")}
             </Link>
             <img
               className="action-mascot"
@@ -1148,11 +1186,11 @@ function RoomView({ stage = false }: { stage?: boolean }) {
         )}
         {actionKind === "queue" && myNextSong && (
           <>
-            <p className="action-eyebrow">Você está na fila</p>
+            <p className="action-eyebrow">{tr("Você está na fila")}</p>
             <h2>
               {myQueueIndex === 1
-                ? "Falta 1 música antes da sua"
-                : `Faltam ${myQueueIndex} músicas antes da sua`}
+                ? tr("Falta 1 música antes da sua")
+                : tr("Faltam {0} músicas antes da sua", myQueueIndex)}
             </h2>
             <ol className="action-line" aria-hidden="true">
               {room.current && <li data-now="true">🎤</li>}
@@ -1160,13 +1198,13 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                 <li key={i}>{i + 1}</li>
               ))}
               {myQueueIndex > 4 && <li>+{myQueueIndex - 4}</li>}
-              <li data-me="true">Eu</li>
+              <li data-me="true">{tr("Eu")}</li>
             </ol>
             <div className="action-song">
               <strong>{myNextSong.video.title}</strong>
               <small>{myNextSong.video.channel}</small>
             </div>
-            <p>Pode bloquear o celular. A gente avisa.</p>
+            <p>{tr("Pode bloquear o celular. A gente avisa.")}</p>
             {pushPrompt}
             <InstallButton className="action-install" />
             <img
@@ -1178,16 +1216,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
         )}
         {actionKind === "next" && (
           <>
-            <p className="action-eyebrow">Prepare a voz</p>
-            <h2>Você é o próximo!</h2>
+            <p className="action-eyebrow">{tr("Prepare a voz")}</p>
+            <h2>{tr("Você é o próximo!")}</h2>
             <p>
               {room.current
-                ? "Fique perto do microfone. Depois desta música é você"
-                : "Já já começa. Fique perto do microfone. Você vai cantar"}
+                ? tr("Fique perto do microfone. Depois desta música é você")
+                : tr("Já já começa. Fique perto do microfone. Você vai cantar")}
               {myNextSong && (
                 <>
                   {" "}
-                  com <strong>{myNextSong.video.title}</strong>
+                  {tr("com")} <strong>{myNextSong.video.title}</strong>
                 </>
               )}
               .
@@ -1203,13 +1241,13 @@ function RoomView({ stage = false }: { stage?: boolean }) {
         )}
         {actionKind === "turn" && (
           <>
-            <p className="action-eyebrow">Agora é com você</p>
+            <p className="action-eyebrow">{tr("Agora é com você")}</p>
             <h2>
-              É SUA VEZ!
+              {tr("É SUA VEZ!")}
               <br />
-              Pegue o microfone
+              {tr("Pegue o microfone")}
             </h2>
-            <p>A letra aparece na TV. Solta a voz!</p>
+            <p>{tr("A letra aparece na TV. Solta a voz!")}</p>
             <img
               className="action-mascot"
               src="/mascot/v3/celebration.webp"
@@ -1220,13 +1258,20 @@ function RoomView({ stage = false }: { stage?: boolean }) {
         {actionKind === "vote" && (
           <>
             <p className="action-eyebrow">
-              {singer?.name} {earlyVoting ? "tá na reta final" : "deu um show"}
+              {singer?.name}{" "}
+              {earlyVoting ? tr("tá na reta final") : tr("deu um show")}
             </p>
-            <h2>Qual nota essa voz merece?</h2>
+            <h2>{tr("Qual nota essa voz merece?")}</h2>
             <p className="action-timer" role="status">
               {earlyVoting
-                ? "Votação aberta! Fecha 10 segundos depois que a música acabar."
-                : `Fecha em ${voteSeconds} ${voteSeconds === 1 ? "segundo" : "segundos"}.`}
+                ? tr(
+                    "Votação aberta! Fecha 10 segundos depois que a música acabar.",
+                  )
+                : tr(
+                    "Fecha em {0} {1}.",
+                    voteSeconds,
+                    voteSeconds === 1 ? tr("segundo") : tr("segundos"),
+                  )}
             </p>
             {voteControls}
           </>
@@ -1236,14 +1281,18 @@ function RoomView({ stage = false }: { stage?: boolean }) {
   const queue = (
     <section className="card queue">
       <div className="section-heading">
-        <h2>Próximas vozes</h2>
-        <span className="pill">{room.queue.length} na fila</span>
+        <h2>{tr("Próximas vozes")}</h2>
+        <span className="pill">
+          {room.queue.length} {tr("na fila")}
+        </span>
       </div>
       <p className="muted">
-        Quem cantou menos passa na frente, então essa ordem ainda pode mudar.
+        {tr(
+          "Quem cantou menos passa na frente, então essa ordem ainda pode mudar.",
+        )}
       </p>
       {room.queue.length === 0 ? (
-        <p>A primeira música está esperando por você.</p>
+        <p>{tr("A primeira música está esperando por você.")}</p>
       ) : (
         <ol>
           {room.queue.slice(0, 100).map((song, i) => {
@@ -1258,22 +1307,27 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                   <small>
                     {stage
                       ? song.video.title
-                      : `${p?.avatar} ${p?.name} · ${p?.turns} turnos`}
+                      : tr(
+                          "{0} {1} · {2} turnos",
+                          p?.avatar,
+                          p?.name,
+                          p?.turns,
+                        )}
                     {room.people.filter((x) => x.name === p?.name).length > 1
                       ? ` · ${p?.id.slice(0, 4)}`
                       : ""}
                     {room.offer?.state === "ACCEPTED" &&
                     room.offer.songId === song.id
-                      ? " · Bis por nota 10"
+                      ? tr(" · Bis por nota 10")
                       : ""}
                   </small>
                 </div>
                 {!stage && (host || song.personId === room.me.id) && (
                   <Confirm
-                    label="Remover"
+                    label={tr("Remover")}
                     onConfirm={() => act("REMOVE_SONG", { songId: song.id })}
                   >
-                    A música sairá da fila.
+                    {tr("A música sairá da fila.")}
                   </Confirm>
                 )}
               </li>
@@ -1287,15 +1341,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             s.status === "WAITING" && !room.queue.some((q) => q.id === s.id),
         ) && (
           <p className="muted">
-            Algumas músicas estão pausadas porque quem pediu saiu. Elas voltam
-            pra fila quando a pessoa reconectar.
+            {tr(
+              "Algumas músicas estão pausadas porque quem pediu saiu. Elas voltam pra fila quando a pessoa reconectar.",
+            )}
           </p>
         )}
     </section>
   );
   const controls = host && room.state !== "CLOSED" && (
     <section className="card host-controls">
-      <p className="eyebrow">VOCÊ CONDUZ A FESTA</p>
+      <p className="eyebrow">{tr("VOCÊ CONDUZ A FESTA")}</p>
       <label className="check">
         <input
           type="checkbox"
@@ -1303,9 +1358,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
           disabled={!online || busy}
           onChange={(e) => act("SETTINGS", { autoPlay: e.target.checked })}
         />
-        Tocar fila automaticamente
+        {tr("Tocar fila automaticamente")}
       </label>
-      {room.autoPlayError && <p role="alert">{room.autoPlayError}</p>}
+      {room.autoPlayError && <p role="alert">{tr(room.autoPlayError)}</p>}
       <div className="actions">
         {["LOBBY", "RESULTS"].includes(room.state) && (
           <button
@@ -1317,7 +1372,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             }
             onClick={() => act("PREPARE")}
           >
-            Preparar próxima ↗
+            {tr("Preparar próxima ↗")}
           </button>
         )}
         {["PREPARING", "PAUSED", "RECOVERY"].includes(room.state) && (
@@ -1325,36 +1380,39 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             disabled={!online || busy}
             onClick={() => act(room.state === "PREPARING" ? "START" : "RESUME")}
           >
-            ▶ Iniciar / retomar
+            {tr("▶ Iniciar / retomar")}
           </button>
         )}
         {room.state === "PLAYING" && (
           <button disabled={!online || busy} onClick={() => act("PAUSE")}>
-            Pausar
+            {tr("Pausar")}
           </button>
         )}
         {["PREPARING", "PLAYING", "PAUSED", "RECOVERY"].includes(
           room.state,
         ) && (
           <>
-            <Confirm label="Pular música" onConfirm={() => act("SKIP")}>
-              Se a música já começou, conta como a vez da pessoa e fica sem
-              nota.
+            <Confirm label={tr("Pular música")} onConfirm={() => act("SKIP")}>
+              {tr(
+                "Se a música já começou, conta como a vez da pessoa e fica sem nota.",
+              )}
             </Confirm>
             <Confirm
-              label="Cancelar por falha"
+              label={tr("Cancelar por falha")}
               onConfirm={() => act("TECHNICAL_CANCEL")}
             >
-              A pessoa não perde a vez. Adicione outro vídeo para tentar de
-              novo.
+              {tr(
+                "A pessoa não perde a vez. Adicione outro vídeo para tentar de novo.",
+              )}
             </Confirm>
           </>
         )}
       </div>
       {room.state === "RECOVERY" && (
         <p>
-          Reconecte ou pareie o palco. Depois retome a apresentação ou cancele
-          por falha técnica.
+          {tr(
+            "Reconecte ou pareie o palco. Depois retome a apresentação ou cancele por falha técnica.",
+          )}
         </p>
       )}
     </section>
@@ -1368,13 +1426,13 @@ function RoomView({ stage = false }: { stage?: boolean }) {
         <header className="room-header">
           <Brand />
           <div>
-            <span className="live-dot" /> {room.name}{" "}
+            <span className="live-dot" /> {tr(room.name)}{" "}
             <span className="pill" data-room-code>
               {room.code}
             </span>
           </div>
           <span className="connection">
-            {online ? "● Conectado" : "○ Reconectando…"}
+            {online ? tr("● Conectado") : tr("○ Reconectando…")}
           </span>
           <div className="header-tools">
             <LargeTextToggle />
@@ -1384,7 +1442,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
               data-tour="help"
               onClick={() => setTourOpen(true)}
             >
-              <span aria-hidden="true">?</span> Tutorial
+              <span aria-hidden="true">?</span> {tr("Tutorial")}
             </button>
           </div>
         </header>
@@ -1398,14 +1456,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
       )}
       {room.integrationMode === "demo" && (
         <div className="demo-banner">
-          DEMONSTRAÇÃO · A busca e o player são simulados. Salas, fila e votos
-          funcionam de verdade.
+          {tr(
+            "DEMONSTRAÇÃO · A busca e o player são simulados. Salas, fila e votos funcionam de verdade.",
+          )}
         </div>
       )}
       {!online && (
         <div role="status" className="connection-banner">
-          Reconectando… suas músicas continuam na sala. Aguarde para enviar
-          ações.
+          {tr(
+            "Reconectando… suas músicas continuam na sala. Aguarde para enviar ações.",
+          )}
         </div>
       )}
       {error && (
@@ -1452,13 +1512,13 @@ function RoomView({ stage = false }: { stage?: boolean }) {
           >
             <strong>
               {alertKind === "turn"
-                ? "🎤 É a sua vez! Pegue o microfone."
-                : "⏭️ Você é o próximo! Fique perto do microfone."}
+                ? tr("🎤 É a sua vez! Pegue o microfone.")
+                : tr("⏭️ Você é o próximo! Fique perto do microfone.")}
             </strong>
             <button
               className="quiet"
               onClick={() => setDismissedAlert(alertKey)}
-              aria-label="Fechar aviso"
+              aria-label={tr("Fechar aviso")}
             >
               ×
             </button>
@@ -1476,7 +1536,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                 act("REMOVE_SONG", { songId });
               }}
             >
-              Desfazer
+              {tr("Desfazer")}
             </button>
           )}
           <button
@@ -1485,7 +1545,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
               setFeedback("");
               setUndoSong(undefined);
             }}
-            aria-label="Fechar confirmação"
+            aria-label={tr("Fechar confirmação")}
           >
             ×
           </button>
@@ -1517,8 +1577,8 @@ function RoomView({ stage = false }: { stage?: boolean }) {
               <div className="now-heading">
                 <h1>{current.video.title}</h1>
                 <p>
-                  {singer?.avatar} {singer?.name} · {current.video.channel} ·
-                  YouTube
+                  {singer?.avatar} {singer?.name} · {current.video.channel}{" "}
+                  {tr("· YouTube")}
                 </p>
               </div>
             )}
@@ -1537,9 +1597,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             {room.state === "CLOSED" && (
               <section className="stage-closed">
                 <img src="/mascot/v3/celebration.webp" alt="" />
-                <h1>Obrigado pelo show. Até o próximo bis!</h1>
+                <h1>{tr("Obrigado pelo show. Até o próximo bis!")}</h1>
                 <p>
-                  Em{" "}
+                  {tr("Em")}{" "}
                   {Math.max(
                     0,
                     Math.ceil(
@@ -1547,12 +1607,12 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                         1000,
                     ),
                   )}{" "}
-                  segundos esta TV mostra o QR para uma nova festa.
+                  {tr("segundos esta TV mostra o QR para uma nova festa.")}
                 </p>
                 <button
                   onClick={() => navigate("/stage/tv", { replace: true })}
                 >
-                  📺 Começar uma nova festa nesta TV
+                  {tr("📺 Começar uma nova festa nesta TV")}
                 </button>
               </section>
             )}
@@ -1577,7 +1637,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             >
               <div>
                 <p className="eyebrow">
-                  {host ? "ANFITRIÃO" : "A GALERA TÁ ON"}
+                  {host ? tr("ANFITRIÃO") : tr("A GALERA TÁ ON")}
                 </p>
                 <h1>{stateNames[room.state]}</h1>
               </div>
@@ -1587,25 +1647,27 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             </section>
             {room.state === "CLOSED" && (
               <section className="action-card closed-card" data-kind="closed">
-                <p className="action-eyebrow">Festa encerrada</p>
-                <h2>A festa acabou! 🎉</h2>
+                <p className="action-eyebrow">{tr("Festa encerrada")}</p>
+                <h2>{tr("A festa acabou! 🎉")}</h2>
                 <p>
-                  Obrigado pelo show! Quer continuar cantando? Comece outra
-                  festa ou entre na de alguém.
+                  {tr(
+                    "Obrigado pelo show! Quer continuar cantando? Comece outra festa ou entre na de alguém.",
+                  )}
                 </p>
                 <Link className="button action-main" to="/rooms/new">
-                  🎤 Começar uma nova festa
+                  {tr("🎤 Começar uma nova festa")}
                 </Link>
                 <Link className="button secondary" to="/join">
-                  Entrar em outra festa
+                  {tr("Entrar em outra festa")}
                 </Link>
                 <Link className="text-link" to="/">
-                  Voltar ao início
+                  {tr("Voltar ao início")}
                 </Link>
                 {host && room.epoch > 0 && (
                   <p className="closed-tip">
-                    📺 A TV vai mostrar um QR novo: aponte a câmera para ele e a
-                    próxima festa já começa nela.
+                    {tr(
+                      "📺 A TV vai mostrar um QR novo: aponte a câmera para ele e a próxima festa já começa nela.",
+                    )}
                   </p>
                 )}
                 <img
@@ -1625,25 +1687,25 @@ function RoomView({ stage = false }: { stage?: boolean }) {
               room.state === "RESULTS" &&
               room.offer.state === "OFFERED" && (
                 <section className="card encore-card">
-                  <h2>Nota 10! Quer cantar mais uma?</h2>
+                  <h2>{tr("Nota 10! Quer cantar mais uma?")}</h2>
                   <p>
-                    Sua próxima música da fila passa pra frente. Depois desse
-                    bis, você só ganha outro quando mais quatro músicas
-                    terminarem.
+                    {tr(
+                      "Sua próxima música da fila passa pra frente. Depois desse bis, você só ganha outro quando mais quatro músicas terminarem.",
+                    )}
                   </p>
                   <div className="actions">
                     <button
                       onClick={() => act("ENCORE", { accept: true })}
                       disabled={!online || busy}
                     >
-                      Quero um bis!
+                      {tr("Quero um bis!")}
                     </button>
                     <button
                       className="quiet"
                       onClick={() => act("ENCORE", { accept: false })}
                       disabled={!online || busy}
                     >
-                      Agora não
+                      {tr("Agora não")}
                     </button>
                   </div>
                 </section>
@@ -1653,15 +1715,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                 {host && room.state !== "CLOSED" && room.epoch === 0 && (
                   <section className="card stage-shortcut">
                     <div>
-                      <p className="eyebrow">PALCO E TV</p>
-                      <h2>Coloque a festa na tela grande</h2>
+                      <p className="eyebrow">{tr("PALCO E TV")}</p>
+                      <h2>{tr("Coloque a festa na tela grande")}</h2>
                       <p>
-                        Abra o site na TV, escolha Usar como palco e aponte a
-                        câmera do celular para o QR.
+                        {tr(
+                          "Abra o site na TV, escolha Usar como palco e aponte a câmera do celular para o QR.",
+                        )}
                       </p>
                     </div>
                     <Link className="button" to={`/r/${id}/stage`}>
-                      Ligar a TV
+                      {tr("Ligar a TV")}
                     </Link>
                   </section>
                 )}
@@ -1671,14 +1734,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                     <section className="card current">
                       <div className="current-info">
                         <p className="live-label">
-                          <i /> Agora no palco
+                          <i /> {tr("Agora no palco")}
                         </p>
                         <h2>{current.video.title}</h2>
                         <p className="current-channel">
                           {current.video.channel}
                         </p>
                         <p className="current-singer">
-                          <span>{singer?.name} no microfone</span>
+                          <span>
+                            {singer?.name} {tr("no microfone")}
+                          </span>
                           <Icon name="mic" />
                         </p>
                       </div>
@@ -1690,12 +1755,12 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                     className="card reactions-card"
                     data-tour="reactions"
                   >
-                    <h2>Mande energia para o palco</h2>
+                    <h2>{tr("Mande energia para o palco")}</h2>
                     <div className="emoji-row">
                       {["👏", "🔥", "❤️", "🌟", "🎉", "🎤"].map((e) => (
                         <button
                           key={e}
-                          aria-label={`Enviar ${e}`}
+                          aria-label={tr("Enviar {0}", e)}
                           className="quiet"
                           disabled={!online || !room.settings.reactions}
                           onClick={() => react("EMOJI", e)}
@@ -1709,10 +1774,10 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                 {room.state !== "CLOSED" && room.settings.gifs && (
                   <section
                     className="card gifs-card"
-                    aria-label="Reações com GIFs"
+                    aria-label={tr("Reações com GIFs")}
                   >
                     <div className="section-heading">
-                      <h2>GIFs da galera</h2>
+                      <h2>{tr("GIFs da galera")}</h2>
                       <button
                         className="quiet"
                         onClick={() => setShowGifs(!showGifs)}
@@ -1720,7 +1785,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                         aria-controls="player-gif-picker"
                       >
                         <Icon name="arrow" className="gif-toggle-icon" />
-                        {showGifs ? "Minimizar GIFs" : "Expandir GIFs"}
+                        {showGifs ? tr("Minimizar GIFs") : tr("Expandir GIFs")}
                       </button>
                     </div>
                     <div id="player-gif-picker" hidden={!showGifs}>
@@ -1733,7 +1798,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                       />
                     </div>
                     <small>
-                      GIFs aparecem somente no palco para economizar dados.
+                      {tr(
+                        "GIFs aparecem somente no palco para economizar dados.",
+                      )}
                     </small>
                   </section>
                 )}
@@ -1741,8 +1808,8 @@ function RoomView({ stage = false }: { stage?: boolean }) {
             )}
             {tab === "search" && (
               <section className="card search-panel">
-                <p className="eyebrow">SEU PRÓXIMO HIT</p>
-                <h2>Qual música você quer cantar?</h2>
+                <p className="eyebrow">{tr("SEU PRÓXIMO HIT")}</p>
+                <h2>{tr("Qual música você quer cantar?")}</h2>
                 <form
                   data-tour="search"
                   onSubmit={(e) => {
@@ -1750,7 +1817,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                     void music();
                   }}
                 >
-                  <label htmlFor="music">Música ou artista</label>
+                  <label htmlFor="music">{tr("Música ou artista")}</label>
                   <div className="input-row">
                     <input
                       id="music"
@@ -1759,43 +1826,44 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                       minLength={2}
                       maxLength={120}
                       required
-                      placeholder="Procure no YouTube…"
+                      placeholder={tr("Procure no YouTube…")}
                     />
                     <button
                       disabled={busy || !online || room.state === "CLOSED"}
                     >
-                      Buscar
+                      {tr("Buscar")}
                     </button>
                   </div>
                 </form>
                 <p className="muted">
-                  A busca inclui “karaoke” automaticamente. Resultados do
-                  YouTube.
+                  {tr(
+                    "A busca inclui “karaoke” automaticamente. Resultados do YouTube.",
+                  )}
                 </p>
                 <div className="search-suggestions-heading">
                   <h3>
                     {searchedQuery === undefined
-                      ? "Ideias para soltar a voz"
-                      : `Resultados para “${searchedQuery}”`}
+                      ? tr("Ideias para soltar a voz")
+                      : tr("Resultados para “{0}”", searchedQuery)}
                   </h3>
                   {searchedQuery === undefined ? (
                     <div className="suggestion-theme">
                       {suggestedMusic.data?.theme && (
                         <strong data-suggestion-theme>
-                          {suggestedMusic.data.theme.label}
+                          {tr(suggestedMusic.data.theme.label)}
                         </strong>
                       )}
                       <p className="muted">
                         {room.integrationMode === "demo"
-                          ? "Sugestões de demonstração, sem vídeos reais."
-                          : "Karaokês do YouTube pra você se inspirar."}
+                          ? tr("Sugestões de demonstração, sem vídeos reais.")
+                          : tr("Karaokês do YouTube pra você se inspirar.")}
                       </p>
                       <button
                         className="quiet"
                         disabled={!online || suggestedMusic.isFetching}
                         onClick={() => void suggestedMusic.refetch()}
                       >
-                        Outras ideias
+                        {tr("Outras ideias")}
                       </button>
                     </div>
                   ) : (
@@ -1810,26 +1878,29 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                         void suggestedMusic.refetch();
                       }}
                     >
-                      Ver sugestões
+                      {tr("Ver sugestões")}
                     </button>
                   )}
                 </div>
-                {searchLoading && <p role="status">Buscando músicas…</p>}
+                {searchLoading && (
+                  <p role="status">{tr("Buscando músicas…")}</p>
+                )}
                 {searchedQuery === undefined && suggestedMusic.isFetching && (
-                  <p role="status">Carregando ideias para cantar…</p>
+                  <p role="status">{tr("Carregando ideias para cantar…")}</p>
                 )}
                 {searchedQuery === undefined && suggestedMusic.isError && (
                   <div className="notice" role="status">
                     <p>
-                      As sugestões estão indisponíveis agora. Você pode tentar a
-                      busca por uma música ou artista.
+                      {tr(
+                        "As sugestões estão indisponíveis agora. Você pode tentar a busca por uma música ou artista.",
+                      )}
                     </p>
                     <button
                       className="quiet"
                       disabled={!online || suggestedMusic.isFetching}
                       onClick={() => void suggestedMusic.refetch()}
                     >
-                      Tentar sugestões novamente
+                      {tr("Tentar sugestões novamente")}
                     </button>
                   </div>
                 )}
@@ -1839,8 +1910,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                     : suggestedMusic.isSuccess &&
                       suggestedMusic.data.items.length === 0) && (
                     <p>
-                      Nenhuma música encontrada. Tente buscar uma música ou
-                      artista.
+                      {tr(
+                        "Nenhuma música encontrada. Tente buscar uma música ou artista.",
+                      )}
                     </p>
                   )}
                 <div
@@ -1873,7 +1945,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                           {String(v.duration % 60).padStart(2, "0")}
                         </small>
                         {room.songs.some((s) => s.video.id === v.id) && (
-                          <small>Essa música já apareceu na sala.</small>
+                          <small>
+                            {tr("Essa música já apareceu na sala.")}
+                          </small>
                         )}
                       </div>
                       {room.songs.some(
@@ -1883,7 +1957,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                           s.status === "WAITING",
                       ) ? (
                         <button className="quiet" disabled>
-                          Na fila ✓
+                          {tr("Na fila ✓")}
                         </button>
                       ) : (
                         <button
@@ -1891,7 +1965,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                           disabled={busy || !online}
                           onClick={() => void addSong(v.id, v.title)}
                         >
-                          Adicionar
+                          {tr("Adicionar")}
                         </button>
                       )}
                     </article>
@@ -1902,15 +1976,15 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                     disabled={busy || !online}
                     onClick={() => void music(true)}
                   >
-                    Mais resultados
+                    {tr("Mais resultados")}
                   </button>
                 )}
               </section>
             )}
             {tab === "queue" && (
               <section className="card my-songs">
-                <h2>{host ? "Músicas da sala" : "Minhas músicas"}</h2>
-                <p>As próximas vozes aparecem na tela do palco.</p>
+                <h2>{host ? tr("Músicas da sala") : tr("Minhas músicas")}</h2>
+                <p>{tr("As próximas vozes aparecem na tela do palco.")}</p>
                 <ul>
                   {room.songs
                     .filter(
@@ -1923,10 +1997,10 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                       <li key={s.id}>
                         <strong>{s.video.title}</strong>
                         <Confirm
-                          label="Remover"
+                          label={tr("Remover")}
                           onConfirm={() => act("REMOVE_SONG", { songId: s.id })}
                         >
-                          Remover esta música?
+                          {tr("Remover esta música?")}
                         </Confirm>
                       </li>
                     ))}
@@ -1939,13 +2013,15 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                   className="card presentation-controls"
                   data-tour="stage-controls"
                 >
-                  <h2>Controle do palco</h2>
+                  <h2>{tr("Controle do palco")}</h2>
                   <p className="connection">
                     {clock - room.stageSeen < 15000 && room.epoch > 0
-                      ? "● Palco conectado"
-                      : "○ Aguardando o palco"}
+                      ? tr("● Palco conectado")
+                      : tr("○ Aguardando o palco")}
                   </p>
-                  <p>A TV fica só com a apresentação. Ajuste por aqui.</p>
+                  <p>
+                    {tr("A TV fica só com a apresentação. Ajuste por aqui.")}
+                  </p>
                   {(["reactions", "gifs", "scoreSound"] as const).map(
                     (key, i) => (
                       <label className="check" key={key}>
@@ -1959,9 +2035,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                         />
                         {
                           [
-                            "Mostrar reações no palco",
-                            "Permitir GIFs",
-                            "Tocar som da revelação da nota",
+                            tr("Mostrar reações no palco"),
+                            tr("Permitir GIFs"),
+                            tr("Tocar som da revelação da nota"),
                           ][i]
                         }
                       </label>
@@ -1970,13 +2046,13 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                   <fieldset
                     disabled={busy || !online || room.state === "CLOSED"}
                   >
-                    <legend>GIF no palco</legend>
+                    <legend>{tr("GIF no palco")}</legend>
                     <div className="actions">
                       {(
                         [
-                          ["normal", "Tamanho normal"],
-                          ["expanded", "Ampliar GIF"],
-                          ["minimized", "Minimizar GIF"],
+                          ["normal", tr("Tamanho normal")],
+                          ["expanded", tr("Ampliar GIF")],
+                          ["minimized", tr("Minimizar GIF")],
                         ] as const
                       ).map(([mode, label]) => (
                         <button
@@ -1993,13 +2069,11 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                     </div>
                   </fieldset>
                   <details>
-                    <summary>Tela cheia e som na TV</summary>
+                    <summary>{tr("Tela cheia e som na TV")}</summary>
                     <p>
-                      O palco já ocupa a janela inteira. Para ocultar as barras
-                      do navegador, use a opção de tela cheia da própria TV ou
-                      F11 no computador. O navegador pode exigir um toque na TV
-                      para liberar o áudio; o celular não consegue conceder essa
-                      permissão por ela.
+                      {tr(
+                        "O palco já ocupa a janela inteira. Para ocultar as barras do navegador, use a opção de tela cheia da própria TV ou F11 no computador. O navegador pode exigir um toque na TV para liberar o áudio; o celular não consegue conceder essa permissão por ela.",
+                      )}
                     </p>
                   </details>
                 </section>
@@ -2008,7 +2082,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                   className="card stage-pairing"
                   open={room.epoch === 0 || tourOpen}
                 >
-                  <summary>Ligar a TV</summary>
+                  <summary>{tr("Ligar a TV")}</summary>
                   <StageSetup
                     id={id}
                     roomCode={room.code}
@@ -2016,14 +2090,14 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                   />
                 </details>
                 <Link className="text-link" to={`/r/${id}/queue`}>
-                  Gerenciar músicas da sala
+                  {tr("Gerenciar músicas da sala")}
                 </Link>
               </>
             )}
             {(tab === "people" || tab === "settings") && (
               <section className="card">
                 <h2>
-                  A galera ·{" "}
+                  {tr("A galera ·")}{" "}
                   {room.people.filter((p) => p.status === "ACTIVE").length}
                 </h2>
                 <ul className="people">
@@ -2032,18 +2106,20 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                       <span className="avatar-large">{p.avatar}</span>
                       <div>
                         <strong>
-                          {p.name} {p.id === room.hostId ? "· anfitrião" : ""}
-                          {p.id === room.me.id ? " · você" : ""}
+                          {p.name}{" "}
+                          {p.id === room.hostId ? tr("· anfitrião") : ""}
+                          {p.id === room.me.id ? tr(" · você") : ""}
                         </strong>
                         <small>
                           {p.status === "REMOVED"
-                            ? "Removido"
+                            ? tr("Removido")
                             : p.status === "LEFT"
-                              ? "Saiu"
+                              ? tr("Saiu")
                               : clock - p.lastSeen < 15000
-                                ? "Conectado"
-                                : "Ausente"}{" "}
-                          · {p.turns} turnos · #{p.id.slice(0, 4)}
+                                ? tr("Conectado")
+                                : tr("Ausente")}{" "}
+                          · {p.turns} {tr("turnos · #")}
+                          {p.id.slice(0, 4)}
                         </small>
                       </div>
                       {host &&
@@ -2051,31 +2127,36 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                         p.status === "ACTIVE" && (
                           <div>
                             <Confirm
-                              label="Transferir"
+                              label={tr("Transferir")}
                               onConfirm={() =>
                                 act("TRANSFER", { personId: p.id })
                               }
                             >
-                              Você passará o comando da sala para {p.name} e
-                              perderá os controles de anfitrião.
+                              {tr("Você passará o comando da sala para")}{" "}
+                              {p.name}{" "}
+                              {tr("e perderá os controles de anfitrião.")}
                             </Confirm>
                             <Confirm
-                              label="Remover pessoa"
+                              label={tr("Remover pessoa")}
                               onConfirm={() =>
                                 act("REMOVE_PERSON", { personId: p.id })
                               }
                             >
-                              Revoga a sessão de {p.name} e invalida o voto da
-                              rodada aberta.
+                              {tr("Revoga a sessão de")} {p.name}{" "}
+                              {tr("e invalida o voto da rodada aberta.")}
                             </Confirm>
                           </div>
                         )}
                     </li>
                   ))}
                 </ul>
+                <div className="lang-setting">
+                  <span>🌐 Idioma · Language</span>
+                  <LangToggle />
+                </div>
                 {host && room.state !== "CLOSED" && (
                   <>
-                    <h2>Administração</h2>
+                    <h2>{tr("Administração")}</h2>
                     {(["entry"] as const).map((k, i) => (
                       <label className="check" key={k}>
                         <input
@@ -2088,43 +2169,48 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                         />
                         {
                           [
-                            "Aceitar novas pessoas",
-                            "Permitir reações",
-                            "Permitir GIFs",
+                            tr("Aceitar novas pessoas"),
+                            tr("Permitir reações"),
+                            tr("Permitir GIFs"),
                           ][i]
                         }
                       </label>
                     ))}
                     <Link className="button secondary" to={`/r/${id}/stage`}>
-                      Ligar a TV
+                      {tr("Ligar a TV")}
                     </Link>
-                    <Link to={`/r/${id}/queue`}>Gerenciar músicas da sala</Link>
+                    <Link to={`/r/${id}/queue`}>
+                      {tr("Gerenciar músicas da sala")}
+                    </Link>
                     <Confirm
-                      label="Encerrar sala"
+                      label={tr("Encerrar sala")}
                       onConfirm={() => act("CLOSE")}
                     >
-                      A festa acaba para todo mundo. O resumo dos shows fica
-                      disponível por 24 horas.
+                      {tr(
+                        "A festa acaba para todo mundo. O resumo dos shows fica disponível por 24 horas.",
+                      )}
                     </Confirm>
                   </>
                 )}
                 {!host && room.state !== "CLOSED" && (
                   <Confirm
-                    label="Sair da sala"
+                    label={tr("Sair da sala")}
                     onConfirm={() =>
                       void command("LEAVE")
                         .then(() => navigate("/"))
                         .catch(() => {})
                     }
                   >
-                    Suas músicas ficarão suspensas até você entrar novamente.
+                    {tr(
+                      "Suas músicas ficarão suspensas até você entrar novamente.",
+                    )}
                   </Confirm>
                 )}
               </section>
             )}
             {(tab === "summary" || room.state === "CLOSED") && (
               <section>
-                <h2>Os shows da noite</h2>
+                <h2>{tr("Os shows da noite")}</h2>
                 {[
                   ...room.history,
                   ...(room.current?.round?.closedAt ? [room.current] : []),
@@ -2132,27 +2218,27 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                   .filter((p) => p.outcome === "COMPLETED")
                   .map((p) => result(p))}
                 {room.history.length === 0 && !room.current && (
-                  <p>Ninguém terminou de cantar ainda.</p>
+                  <p>{tr("Ninguém terminou de cantar ainda.")}</p>
                 )}
               </section>
             )}
             {tab === "room" && (
               <Link to={`/r/${id}/summary`} className="text-link">
-                Ver os shows da noite ↗
+                {tr("Ver os shows da noite ↗")}
               </Link>
             )}
           </main>
           {room.state !== "CLOSED" && (
-            <nav className="bottom-nav" aria-label="Navegação da sala">
+            <nav className="bottom-nav" aria-label={tr("Navegação da sala")}>
               {[
-                ["room", "home", "Sala"],
-                ["search", "search", "Buscar"],
+                ["room", "home", tr("Sala")],
+                ["search", "search", tr("Buscar")],
                 [
                   host ? "stage" : "queue",
                   "queue",
-                  host ? "Palco" : "Minhas músicas",
+                  host ? tr("Palco") : tr("Minhas músicas"),
                 ],
-                ["people", "people", host ? "Gerenciar" : "Pessoas"],
+                ["people", "people", host ? tr("Gerenciar") : tr("Pessoas")],
               ].map(([key, icon, label]) => (
                 <Link
                   key={key}
@@ -2193,8 +2279,8 @@ createRoot(document.getElementById("root")!).render(
               path="*"
               element={
                 <main className="narrow">
-                  <h1>Este palco não existe.</h1>
-                  <Link to="/">Voltar ao início</Link>
+                  <h1>{tr("Este palco não existe.")}</h1>
+                  <Link to="/">{tr("Voltar ao início")}</Link>
                 </main>
               }
             />

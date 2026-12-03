@@ -358,3 +358,9 @@ html[data-text-size="large"] .room-shell > .room-header .tour-help span {
   width: 15px;
   height: 15px;
 }
+.tv-setup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

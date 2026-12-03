@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { useEffect, useState } from "react";
 import "./mique-tips.css";
 
@@ -11,23 +12,29 @@ export type TipId = "search" | "react" | "vote" | "stage";
 const TIPS: Record<TipId, { mood: string; title: string; text: string }> = {
   search: {
     mood: "step-3",
-    title: "Achou a música?",
-    text: "Um toque em Adicionar e pronto, já tá na fila! Tocou sem querer? Use o Desfazer.",
+    title: tr("Achou a música?"),
+    text: tr(
+      "Um toque em Adicionar e pronto, já tá na fila! Tocou sem querer? Use o Desfazer.",
+    ),
   },
   react: {
     mood: "groove",
-    title: "Alguém tá cantando!",
-    text: "Em “Mande energia para o palco”, toque num 👏: ele aparece na TV pra animar quem tá no microfone.",
+    title: tr("Alguém tá cantando!"),
+    text: tr(
+      "Em “Mande energia para o palco”, toque num 👏: ele aparece na TV pra animar quem tá no microfone.",
+    ),
   },
   vote: {
     mood: "encouraging",
-    title: "Hora da nota ⭐",
-    text: "Um toque na nota já vota. Mudou de ideia? É só tocar em outra.",
+    title: tr("Hora da nota ⭐"),
+    text: tr("Um toque na nota já vota. Mudou de ideia? É só tocar em outra."),
   },
   stage: {
     mood: "groove",
-    title: "Sua mesa de som 🎛️",
-    text: "Aqui você pausa, pula música e liga a fila automática. A TV fica só com o show.",
+    title: tr("Sua mesa de som 🎛️"),
+    text: tr(
+      "Aqui você pausa, pula música e liga a fila automática. A TV fica só com o show.",
+    ),
   },
 };
 
@@ -93,7 +100,7 @@ export function MiqueTip({
           force((n) => n + 1);
         }}
       >
-        Entendi
+        {tr("Entendi")}
       </button>
     </aside>
   );

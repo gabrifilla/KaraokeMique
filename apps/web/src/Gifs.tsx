@@ -1,9 +1,10 @@
+import { lang, tr } from "./i18n";
 import { useState } from "react";
 const key = import.meta.env.VITE_GIPHY_API_KEY;
 export async function giphy(path: string, params: Record<string, string> = {}) {
   if (!key)
     throw new Error(
-      "Busca de GIFs indisponível: configure VITE_GIPHY_API_KEY.",
+      tr("Busca de GIFs indisponível: configure VITE_GIPHY_API_KEY."),
     );
   const u = new URL(`https://api.giphy.com/v1/gifs/${path}`);
   u.search = new URLSearchParams({ api_key: key, ...params }).toString();
@@ -16,7 +17,9 @@ export async function giphy(path: string, params: Record<string, string> = {}) {
   );
   if (!r.ok)
     throw new Error(
-      "GIPHY indisponível ou cota esgotada. Os emojis continuam disponíveis.",
+      tr(
+        "GIPHY indisponível ou cota esgotada. Os emojis continuam disponíveis.",
+      ),
     );
   return r.json();
 }
@@ -44,7 +47,7 @@ export function GifPicker({
         rating: "pg-13",
         limit: "12",
         offset: String(next),
-        lang: "pt",
+        lang,
       });
       setItems(more ? [...items, ...r.data] : r.data);
       setOffset(next);
@@ -63,16 +66,16 @@ export function GifPicker({
           void search();
         }}
       >
-        <label htmlFor="gifs">Encontre sua reação</label>
+        <label htmlFor="gifs">{tr("Encontre sua reação")}</label>
         <div className="input-row">
           <input
             id="gifs"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             maxLength={80}
-            placeholder="Aplausos, festa, emoção…"
+            placeholder={tr("Aplausos, festa, emoção…")}
           />
-          <button disabled={busy}>Buscar GIFs</button>
+          <button disabled={busy}>{tr("Buscar GIFs")}</button>
         </div>
       </form>
       <a
@@ -81,13 +84,14 @@ export function GifPicker({
         rel="noreferrer"
         className="attribution"
       >
-        Powered By GIPHY
+        {tr("Powered By GIPHY")}
       </a>
       {error && <p role="alert">{error}</p>}
       {limitReached && (
         <p className="gif-limit" role="status">
-          ⚠️ Você já mandou seus 2 GIFs nesta música. Mande emojis ou espere a
-          próxima!
+          {tr(
+            "⚠️ Você já mandou seus 2 GIFs nesta música. Mande emojis ou espere a próxima!",
+          )}
         </p>
       )}
       <div className="gif-grid" data-disabled={limitReached || undefined}>
@@ -96,11 +100,11 @@ export function GifPicker({
             key={g.id}
             disabled={limitReached}
             onClick={() => send("GIF", g.id)}
-            aria-label={`Enviar GIF: ${g.title || "reação"}`}
+            aria-label={tr("Enviar GIF: {0}", g.title || tr("reação"))}
           >
             <img
               src={g.images.fixed_height_small.url}
-              alt={g.title || "Reação animada"}
+              alt={g.title || tr("Reação animada")}
               loading="lazy"
             />
           </button>
@@ -108,7 +112,7 @@ export function GifPicker({
       </div>
       {hasMore && (
         <button disabled={busy} onClick={() => void search(true)}>
-          Mais GIFs
+          {tr("Mais GIFs")}
         </button>
       )}
     </section>
