@@ -73,3 +73,26 @@ it("sala encerrada não avisa ninguém", () => {
   r.state = "CLOSED";
   expect(pushTargets(r, now)).toEqual([]);
 });
+
+it("chaves VAPID mal coladas não derrubam o servidor", async () => {
+  const { vapidConfig } = await import("../apps/api/src/push.js");
+  const webpush = (await import("web-push")).default;
+  const k = webpush.generateVAPIDKeys();
+  // Só o e-mail, com aspas e espaços: corrigido automaticamente.
+  expect(
+    vapidConfig({
+      VAPID_PUBLIC_KEY: ` "${k.publicKey}" `,
+      VAPID_PRIVATE_KEY: `'${k.privateKey}'`,
+      VAPID_SUBJECT: "voce@exemplo.com",
+    }),
+  ).toEqual({ enabled: true, publicKey: k.publicKey });
+  // Chaves trocadas: push desligado, sem exceção.
+  const swapped = vapidConfig({
+    VAPID_PUBLIC_KEY: k.privateKey,
+    VAPID_PRIVATE_KEY: k.publicKey,
+  });
+  expect(swapped.enabled).toBe(false);
+  expect("error" in swapped && swapped.error).toBeTruthy();
+  // Sem chaves: desligado em silêncio.
+  expect(vapidConfig({})).toEqual({ enabled: false });
+});

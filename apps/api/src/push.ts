@@ -65,16 +65,46 @@ export function pushTargets(room: Room, now: number): PushMessage[] {
   return out;
 }
 
-const publicKey = process.env.VAPID_PUBLIC_KEY || "";
-const privateKey = process.env.VAPID_PRIVATE_KEY || "";
-export const pushEnabled = !!(publicKey && privateKey);
-if (pushEnabled)
-  webpush.setVapidDetails(
-    process.env.VAPID_SUBJECT || "mailto:karaoke@example.invalid",
-    publicKey,
-    privateKey,
+/** Remove aspas e espaços que costumam vir junto ao colar a chave. */
+const clean = (value?: string) =>
+  (value || "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .trim();
+
+/**
+ * Lê as chaves VAPID. Valor inválido nunca derruba o servidor: os avisos push
+ * ficam desligados e o motivo vai para o log.
+ */
+export function vapidConfig(env: NodeJS.ProcessEnv) {
+  const publicKey = clean(env.VAPID_PUBLIC_KEY);
+  const privateKey = clean(env.VAPID_PRIVATE_KEY);
+  if (!publicKey && !privateKey) return { enabled: false as const };
+  let subject = clean(env.VAPID_SUBJECT) || "mailto:karaoke@example.invalid";
+  // Só o e-mail, sem "mailto:": completa em vez de falhar.
+  if (/^[^\s@:/]+@[^\s@]+$/.test(subject)) subject = `mailto:${subject}`;
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+    return { enabled: true as const, publicKey };
+  } catch (e) {
+    return {
+      enabled: false as const,
+      error: e instanceof Error ? e.message : String(e),
+    };
+  }
+}
+const config = vapidConfig(process.env);
+if ("error" in config && config.error)
+  console.error(
+    JSON.stringify({
+      event: "push_disabled",
+      reason:
+        "VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/VAPID_SUBJECT inválidos; avisos push desligados.",
+      detail: config.error,
+    }),
   );
-export const pushPublicKey = pushEnabled ? publicKey : null;
+export const pushEnabled = config.enabled;
+export const pushPublicKey = config.enabled ? config.publicKey : null;
 
 const lang = (value: unknown) => (isLang(value) ? value : "pt");
 const sent = new Map<string, number>();
