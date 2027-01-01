@@ -10,6 +10,14 @@ export const en: Record<string, string> = {
   "Karaoke Míque. Todos os direitos reservados.":
     "Karaoke Míque. All rights reserved.",
   "Vídeos do YouTube · GIFs do GIPHY": "Videos from YouTube · GIFs from GIPHY",
+  "Informações legais": "Legal information",
+  "Política de privacidade": "Privacy policy",
+  "Termos do YouTube": "YouTube Terms of Service",
+  "Nesta página": "On this page",
+  "Termos de uso": "Terms of Service",
+  "Ao continuar, você concorda com os": "By continuing, you agree to the",
+  a: "the",
+  "e os": "and the",
   "Prévia ilustrativa de uma sala de karaokê":
     "Illustrative preview of a karaoke room",
   "Sábado com a galera": "Saturday with the crew",
