@@ -35,6 +35,7 @@ import { Icon } from "./Icons";
 import { PartyPreview } from "./PartyPreview";
 import { Tutorial } from "./Tutorial";
 import { Privacy } from "./Privacy";
+import { Terms } from "./Terms";
 import { GuidedTour, tourSeen, tourSteps } from "./GuidedTour";
 import { alertFeedback } from "./haptics";
 import { MiqueTip, type TipId } from "./MiqueTips";
@@ -397,11 +398,15 @@ function Entrance() {
                 )}
               </small>
               <small>
-                {tr("Ao continuar, você concorda com a")}{" "}
+                {tr("Ao continuar, você concorda com os")}{" "}
+                <a href="/termos" target="_blank" rel="noreferrer">
+                  {tr("Termos de uso")}
+                </a>
+                , {tr("a")}{" "}
                 <a href="/privacidade" target="_blank" rel="noreferrer">
                   {tr("Política de privacidade")}
                 </a>{" "}
-                {tr("e com os")}{" "}
+                {tr("e os")}{" "}
                 <a
                   href="https://www.youtube.com/t/terms"
                   target="_blank"
@@ -2314,6 +2319,7 @@ createRoot(document.getElementById("root")!).render(
           <Route element={<SiteLayout />}>
             <Route path="/tutorial" element={<Tutorial />} />
             <Route path="/privacidade" element={<Privacy />} />
+            <Route path="/termos" element={<Terms />} />
             <Route path="/" element={<Entrance />} />
             <Route path="/rooms/new" element={<Entrance />} />
             <Route path="/join/:code?" element={<Entrance />} />

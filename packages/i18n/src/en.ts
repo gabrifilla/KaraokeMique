@@ -14,8 +14,10 @@ export const en: Record<string, string> = {
   "Política de privacidade": "Privacy policy",
   "Termos do YouTube": "YouTube Terms of Service",
   "Nesta página": "On this page",
-  "Ao continuar, você concorda com a": "By continuing, you agree to the",
-  "e com os": "and the",
+  "Termos de uso": "Terms of Service",
+  "Ao continuar, você concorda com os": "By continuing, you agree to the",
+  a: "the",
+  "e os": "and the",
   "Prévia ilustrativa de uma sala de karaokê":
     "Illustrative preview of a karaoke room",
   "Sábado com a galera": "Saturday with the crew",

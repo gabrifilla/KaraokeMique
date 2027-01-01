@@ -1,30 +1,17 @@
-import { lang, tr } from "./i18n";
-import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Icon } from "./Icons";
-import { Brand } from "./Branding";
-import { LangToggle } from "./LangToggle";
-import "./tutorial.css";
-
-const EMAIL = "gabrifillac@gmail.com";
-const YOUTUBE_TERMS = "https://www.youtube.com/t/terms";
-const GOOGLE_PRIVACY = "https://policies.google.com/privacy";
-const GIPHY_PRIVACY =
-  "https://support.giphy.com/hc/en-us/articles/360032872931-GIPHY-Privacy-Policy";
-
-const External = ({ to, children }: { to: string; children: ReactNode }) => (
-  <a href={to} target="_blank" rel="noreferrer">
-    {children}
-  </a>
-);
-const Email = () => <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
-
-type Section = { id: string; title: string; content: ReactNode };
-type Policy = { updated: string; intro: ReactNode; sections: Section[] };
+import {
+  Email,
+  External,
+  GIPHY_PRIVACY,
+  GOOGLE_PRIVACY,
+  LegalPage,
+  YOUTUBE_TERMS,
+  type LegalText,
+} from "./LegalPage";
 
 // Texto corrido, com links no meio das frases: cada idioma fica inteiro aqui,
 // em vez de quebrado em pedaços no dicionário. Mudou um, mude o outro.
-const pt: Policy = {
+const pt: LegalText = {
   updated: "Última atualização: 1º de janeiro de 2027",
   intro: (
     <>
@@ -208,33 +195,21 @@ const pt: Policy = {
       ),
     },
     {
-      id: "termos",
-      title: "Termos de uso",
-      content: (
-        <p>
-          Ao usar o Karaoke Míque, você concorda com esta política e fica
-          sujeito aos{" "}
-          <External to={YOUTUBE_TERMS}>Termos de Serviço do YouTube</External>.
-          Use um apelido que não ofenda ninguém e não tente atrapalhar a festa
-          dos outros nem o funcionamento do serviço. Os vídeos pertencem a seus
-          donos e podem sair do ar sem aviso.
-        </p>
-      ),
-    },
-    {
       id: "contato",
       title: "Mudanças e contato",
       content: (
         <p>
-          Se esta política mudar, a nova versão aparece aqui com a data
-          atualizada. Dúvidas ou reclamações sobre privacidade: <Email />.
+          As regras de uso do app estão nos{" "}
+          <Link to="/termos">Termos de uso</Link>. Se esta política mudar, a
+          nova versão aparece aqui com a data atualizada. Dúvidas ou reclamações
+          sobre privacidade: <Email />.
         </p>
       ),
     },
   ],
 };
 
-const en: Policy = {
+const en: LegalText = {
   updated: "Last updated: January 1, 2027",
   intro: (
     <>
@@ -411,82 +386,20 @@ const en: Policy = {
       ),
     },
     {
-      id: "termos",
-      title: "Terms of use",
-      content: (
-        <p>
-          By using Karaoke Míque, you agree to this policy and to be bound by
-          the <External to={YOUTUBE_TERMS}>YouTube Terms of Service</External>.
-          Choose a nickname that doesn't offend anyone, and don't try to disrupt
-          other people's parties or the service. Videos belong to their owners
-          and may become unavailable without notice.
-        </p>
-      ),
-    },
-    {
       id: "contato",
       title: "Changes and contact",
       content: (
         <p>
-          If this policy changes, the new version will appear here with an
-          updated date. Privacy questions or complaints: <Email />.
+          The rules for using the app are in the{" "}
+          <Link to="/termos">Terms of Service</Link>. If this policy changes,
+          the new version will appear here with an updated date. Privacy
+          questions or complaints: <Email />.
         </p>
       ),
     },
   ],
 };
 
-export function Privacy() {
-  const title = useRef<HTMLHeadingElement>(null);
-  const policy = lang === "en" ? en : pt;
-  useEffect(() => {
-    if (!location.hash) window.scrollTo({ top: 0, behavior: "instant" });
-    else document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    title.current?.focus({ preventScroll: true });
-  }, []);
-  return (
-    <div className="tutorial-shell privacy-page">
-      <header className="tutorial-header">
-        <Link to="/">
-          <Icon name="arrow" />
-          {tr("Voltar ao início")}
-        </Link>
-        <Brand />
-        <LangToggle />
-      </header>
-      <main>
-        <div className="tutorial-intro">
-          <h1 ref={title} tabIndex={-1}>
-            {tr("Política de privacidade")}
-          </h1>
-          <p>{policy.intro}</p>
-          <p>
-            <small>{policy.updated}</small>
-          </p>
-        </div>
-        <div className="tutorial-layout">
-          <nav aria-label={tr("Nesta página")}>
-            <h2>{tr("Nesta página")}</h2>
-            <ol>
-              {policy.sections.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`}>{s.title}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <ol className="tutorial-steps">
-            {policy.sections.map((s) => (
-              <li key={s.id}>
-                <section id={s.id} aria-labelledby={`title-${s.id}`}>
-                  <h2 id={`title-${s.id}`}>{s.title}</h2>
-                  {s.content}
-                </section>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </main>
-    </div>
-  );
-}
+export const Privacy = () => (
+  <LegalPage title="Política de privacidade" pt={pt} en={en} />
+);

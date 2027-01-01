@@ -1,6 +1,6 @@
 import { tr } from "./i18n";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import "./privacy.css";
+import "./legal.css";
 
 export function Brand() {
   return (
@@ -37,9 +37,25 @@ export function SiteLayout() {
             {tr("Karaoke Míque. Todos os direitos reservados.")}
           </p>
         </div>
+        {/* Logo oficial, exigido pelas regras de marca da API: não recortar nem
+            recolorir, mínimo de 100px de altura e sempre com link. */}
+        <a
+          className="youtube-badge"
+          href="https://www.youtube.com"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <img
+            src="/developed-with-youtube.png"
+            alt="Developed with YouTube"
+            width="280"
+            height="100"
+          />
+        </a>
         <nav aria-label={tr("Informações legais")}>
           <span>{tr("Vídeos do YouTube · GIFs do GIPHY")}</span>
           <Link to="/privacidade">{tr("Política de privacidade")}</Link>
+          <Link to="/termos">{tr("Termos de uso")}</Link>
           <a
             href="https://www.youtube.com/t/terms"
             target="_blank"

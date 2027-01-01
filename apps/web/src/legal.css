@@ -1,0 +1,45 @@
+.legal-page .tutorial-intro h1 {
+  overflow-wrap: break-word;
+}
+.legal-page a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}
+.legal-page .tutorial-steps h2 {
+  font-size: 1.6rem;
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+.site-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+.legal-page .lang-toggle {
+  flex: none;
+  white-space: nowrap;
+}
+.legal-page .tutorial-intro p + p {
+  margin-top: 12px;
+}
+.youtube-badge {
+  flex: none;
+}
+.youtube-badge img {
+  display: block;
+  width: 280px;
+  height: 100px;
+}
+/* A imagem já traz margem em volta do logo; no rodapé empilhado ela sobra. */
+.room-page-frame .youtube-badge {
+  margin: -16px 0 -16px -40px;
+}
+@media (max-width: 700px) {
+  .youtube-badge {
+    margin: -16px 0 -16px -40px;
+  }
+}
