@@ -58,6 +58,46 @@ const pt: LegalText = {
       ),
     },
     {
+      id: "prazo",
+      title: "Por quanto tempo",
+      content: (
+        <ul>
+          <li>
+            A sala fecha quando o anfitrião encerra ou depois de cerca de 2
+            horas sem atividade. Cerca de 24 horas depois de fechar, ela é
+            apagada do banco de dados com tudo o que tem dentro: apelidos,
+            músicas, notas e avisos ativados.
+          </li>
+          <li>
+            Informações de vídeos do YouTube guardadas fora das salas são
+            atualizadas ou apagadas em até 30 dias.
+          </li>
+          <li>
+            Se houver uma cópia de segurança do banco, ela pode manter esses
+            dados por mais tempo, só para recuperar o serviço em caso de falha.
+          </li>
+        </ul>
+      ),
+    },
+    {
+      id: "direitos",
+      title: "Seus direitos e como apagar seus dados",
+      content: (
+        <>
+          <p>
+            Você pode pedir para ver, corrigir ou apagar seus dados, como prevê
+            a Lei Geral de Proteção de Dados (LGPD). Escreva para <Email /> com
+            o código da sala e o apelido que você usou. Pedidos para apagar são
+            atendidos em até 7 dias.
+          </p>
+          <p>
+            Para parar de receber avisos, bloqueie as notificações do site nas
+            configurações do navegador.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "dados",
       title: "O que o app guarda",
       content: (
@@ -155,46 +195,6 @@ const pt: LegalText = {
       ),
     },
     {
-      id: "prazo",
-      title: "Por quanto tempo",
-      content: (
-        <ul>
-          <li>
-            A sala fecha quando o anfitrião encerra ou depois de cerca de 2
-            horas sem atividade. Cerca de 24 horas depois de fechar, ela é
-            apagada do banco de dados com tudo o que tem dentro: apelidos,
-            músicas, notas e avisos ativados.
-          </li>
-          <li>
-            Informações de vídeos do YouTube guardadas fora das salas são
-            atualizadas ou apagadas em até 30 dias.
-          </li>
-          <li>
-            Se houver uma cópia de segurança do banco, ela pode manter esses
-            dados por mais tempo, só para recuperar o serviço em caso de falha.
-          </li>
-        </ul>
-      ),
-    },
-    {
-      id: "direitos",
-      title: "Seus direitos e como apagar seus dados",
-      content: (
-        <>
-          <p>
-            Você pode pedir para ver, corrigir ou apagar seus dados, como prevê
-            a Lei Geral de Proteção de Dados (LGPD). Escreva para <Email /> com
-            o código da sala e o apelido que você usou. Pedidos para apagar são
-            atendidos em até 7 dias.
-          </p>
-          <p>
-            Para parar de receber avisos, bloqueie as notificações do site nas
-            configurações do navegador.
-          </p>
-        </>
-      ),
-    },
-    {
       id: "contato",
       title: "Mudanças e contato",
       content: (
@@ -248,6 +248,46 @@ const en: LegalText = {
               playlists.
             </li>
           </ul>
+        </>
+      ),
+    },
+    {
+      id: "prazo",
+      title: "How long it is kept",
+      content: (
+        <ul>
+          <li>
+            A room closes when the host ends it or after about 2 hours without
+            activity. About 24 hours after closing, it is deleted from the
+            database with everything in it: nicknames, songs, scores and
+            notification sign-ups.
+          </li>
+          <li>
+            YouTube video information stored outside rooms is refreshed or
+            deleted within 30 days.
+          </li>
+          <li>
+            If there is a database backup, it may keep this data for longer,
+            only to restore the service after a failure.
+          </li>
+        </ul>
+      ),
+    },
+    {
+      id: "direitos",
+      title: "Your rights and deleting your data",
+      content: (
+        <>
+          <p>
+            You can ask to see, correct or delete your data, as provided by
+            Brazil's data protection law (LGPD). Write to <Email /> with the
+            room code and the nickname you used. Deletion requests are completed
+            within 7 days.
+          </p>
+          <p>
+            To stop receiving notifications, block them for this site in your
+            browser settings.
+          </p>
         </>
       ),
     },
@@ -343,46 +383,6 @@ const en: LegalText = {
             site online may process technical data, such as your IP address.
           </li>
         </ul>
-      ),
-    },
-    {
-      id: "prazo",
-      title: "How long it is kept",
-      content: (
-        <ul>
-          <li>
-            A room closes when the host ends it or after about 2 hours without
-            activity. About 24 hours after closing, it is deleted from the
-            database with everything in it: nicknames, songs, scores and
-            notification sign-ups.
-          </li>
-          <li>
-            YouTube video information stored outside rooms is refreshed or
-            deleted within 30 days.
-          </li>
-          <li>
-            If there is a database backup, it may keep this data for longer,
-            only to restore the service after a failure.
-          </li>
-        </ul>
-      ),
-    },
-    {
-      id: "direitos",
-      title: "Your rights and deleting your data",
-      content: (
-        <>
-          <p>
-            You can ask to see, correct or delete your data, as provided by
-            Brazil's data protection law (LGPD). Write to <Email /> with the
-            room code and the nickname you used. Deletion requests are completed
-            within 7 days.
-          </p>
-          <p>
-            To stop receiving notifications, block them for this site in your
-            browser settings.
-          </p>
-        </>
       ),
     },
     {
