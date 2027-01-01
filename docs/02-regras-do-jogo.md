@@ -63,6 +63,10 @@ Se A já cantou duas vezes e B uma vez, e C chega sem ter cantado, com fila `A3,
 
 Depois de C1, B e C empatam em um turno; B2 entrou antes de C2. Depois de B2, C continua tendo menos turnos que A.
 
+### Muito tempo sem cantar
+
+Regra adicionada em 31/12/2026: quem está há 30 minutos ou mais sem cantar tem a prioridade garantida e vai antes da comparação de turnos. Entre pessoas nessa situação, quem espera há mais tempo vai primeiro. O tempo conta do fim da última música da pessoa (inclusive pulada depois de iniciada) ou da entrada na sala; falha técnica, que devolve o turno, não zera a espera. A previsão soma a duração das músicas da frente. O bis aceito continua vindo antes, e a música em preparação não é deslocada. O tempo de cada um aparece em Pessoas/Gerenciar.
+
 ### Recalcular sem interromper
 
 Adicionar, remover, suspender, restaurar e conceder bônus recalculam a previsão. O item em PREPARING já está reservado e não é deslocado por nova chegada. O vídeo em andamento nunca muda por recálculo.

@@ -107,6 +107,35 @@ test("anfitrião, dois celulares e palco: fila, voto, bis, reconexão e moderaç
           .getByRole("button", { name: "Na fila ✓" }),
       ).toBeVisible();
     }
+    // Quem pediu a música desiste dela pela Sala ou por Minhas músicas.
+    await add(b, 2);
+    await add(c, 1);
+    await add(c, 2);
+    const cardB = b.locator(".action-card");
+    const cardC = c.locator(".action-card");
+    await c.getByRole("link", { name: "Sala", exact: true }).click();
+    await expect(cardC).toHaveAttribute("data-kind", "queue");
+    const songC = (await cardC.locator(".action-song strong").textContent())!;
+    await cardC.getByRole("button", { name: "Remover da fila" }).click();
+    await expect(c.getByRole("alertdialog")).toContainText(songC);
+    await c.getByRole("button", { name: "Voltar", exact: true }).click();
+    await expect(cardC.locator(".action-song strong")).toHaveText(songC);
+    await cardC.getByRole("button", { name: "Remover da fila" }).click();
+    await c.getByRole("button", { name: "Confirmar" }).click();
+    await expect(cardC.locator(".action-song strong")).not.toHaveText(songC);
+    await c.getByRole("link", { name: "Minhas músicas", exact: true }).click();
+    await expect(c.locator(".my-songs li")).toHaveCount(1);
+    await c
+      .locator(".my-songs li")
+      .getByRole("button", { name: "Remover" })
+      .click();
+    await c.getByRole("button", { name: "Confirmar" }).click();
+    await expect(c.locator(".my-songs li")).toHaveCount(0);
+    await b.getByRole("link", { name: "Sala", exact: true }).click();
+    await expect(cardB).toHaveAttribute("data-kind", "next");
+    await cardB.getByRole("button", { name: "Remover da fila" }).click();
+    await b.getByRole("button", { name: "Confirmar" }).click();
+    await expect(cardB).toHaveAttribute("data-kind", "choose");
     await add(host, 0);
     await add(host, 1);
     await add(b, 0);
@@ -149,7 +178,7 @@ test("anfitrião, dois celulares e palco: fila, voto, bis, reconexão e moderaç
     await b.getByRole("link", { name: "Sala", exact: true }).click();
     await b.getByRole("button", { name: "Enviar 🔥" }).click();
     await c.getByRole("link", { name: "Sala", exact: true }).click();
-    await c.getByRole("button", { name: "Enviar 👏" }).click();
+    await c.getByRole("button", { name: "Enviar 💩" }).click();
     await b.evaluate(() => window.scrollTo(0, 0));
     await b.screenshot({
       path: "docs/screenshots/player-approved.png",
@@ -161,6 +190,7 @@ test("anfitrião, dois celulares e palco: fila, voto, bis, reconexão e moderaç
     });
     await expect(stage.locator(".emoji-drop")).toHaveCount(2);
     await expect(stage.locator(".emoji-overlay")).toContainText("🔥");
+    await expect(stage.locator(".emoji-overlay")).toContainText("💩");
     const positions = await stage
       .locator(".emoji-drop")
       .evaluateAll((elements) =>

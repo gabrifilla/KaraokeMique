@@ -49,6 +49,8 @@ export interface Person {
   status: "ACTIVE" | "LEFT" | "REMOVED";
   turns: number;
   lastSeen: number;
+  /** Ausente em quem entrou antes desta informação existir. */
+  joinedAt?: number;
 }
 export interface Song {
   id: string;
@@ -140,6 +142,10 @@ export interface Snapshot extends Omit<Room, "audit" | "current" | "history"> {
   current?: PublicPerformance;
   history: PublicPerformance[];
   queue: Song[];
+  /** Desde quando cada pessoa está sem cantar (última música ou entrada). */
+  idleSince: Record<string, number>;
+  /** Tempo sem cantar que garante a prioridade na fila. */
+  idlePriorityMs: number;
   me: Actor;
   myVote?: number;
   canVote: boolean;

@@ -118,17 +118,19 @@ function LargeTextToggle() {
 }
 function Confirm({
   label,
+  className = "",
   onConfirm,
   children,
 }: {
   label: string;
+  className?: string;
   onConfirm: () => void;
   children: React.ReactNode;
 }) {
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger asChild>
-        <button className="quiet">{label}</button>
+        <button className={`quiet ${className}`.trim()}>{label}</button>
       </AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="dialog-overlay" />
@@ -1158,6 +1160,31 @@ function RoomView({ stage = false }: { stage?: boolean }) {
     0,
     Math.ceil(((round?.deadline || 0) - clock) / 1000),
   );
+  const idleLabel = (personId: string) => {
+    if (room.state === "CLOSED") return null;
+    if (
+      room.current?.singerId === personId &&
+      ["PREPARING", "PLAYING", "PAUSED", "RECOVERY"].includes(room.state)
+    )
+      return null;
+    const idle = Math.max(0, clock - (room.idleSince[personId] ?? clock));
+    return (
+      <small className="idle-time">
+        {tr("Sem cantar há {0} min", Math.floor(idle / 60000))}
+        {idle >= room.idlePriorityMs ? tr(" · prioridade garantida") : ""}
+      </small>
+    );
+  };
+  // Quem pediu pode desistir direto do cartão da aba Sala.
+  const removeMyNext = myNextSong && (
+    <Confirm
+      label={tr("Remover da fila")}
+      className="action-remove"
+      onConfirm={() => act("REMOVE_SONG", { songId: myNextSong.id })}
+    >
+      {tr("“{0}” sairá da fila.", myNextSong.video.title)}
+    </Confirm>
+  );
   const actionCard =
     room.me.role !== "member" || room.state === "CLOSED" ? null : (
       <section
@@ -1204,6 +1231,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
               <strong>{myNextSong.video.title}</strong>
               <small>{myNextSong.video.channel}</small>
             </div>
+            {removeMyNext}
             <p>{tr("Pode bloquear o celular. A gente avisa.")}</p>
             {pushPrompt}
             <InstallButton className="action-install" />
@@ -1230,6 +1258,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
               )}
               .
             </p>
+            {removeMyNext}
             {pushPrompt}
             <InstallButton className="action-install" />
             <img
@@ -1288,7 +1317,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
       </div>
       <p className="muted">
         {tr(
-          "Quem cantou menos passa na frente, então essa ordem ainda pode mudar.",
+          "Quem cantou menos ou está há 30 minutos sem cantar passa na frente, então essa ordem ainda pode mudar.",
         )}
       </p>
       {room.queue.length === 0 ? (
@@ -1757,7 +1786,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                   >
                     <h2>{tr("Mande energia para o palco")}</h2>
                     <div className="emoji-row">
-                      {["👏", "🔥", "❤️", "🌟", "🎉", "🎤"].map((e) => (
+                      {["👏", "🔥", "❤️", "🎉", "🎤", "👎", "💩"].map((e) => (
                         <button
                           key={e}
                           aria-label={tr("Enviar {0}", e)}
@@ -2121,6 +2150,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                           · {p.turns} {tr("turnos · #")}
                           {p.id.slice(0, 4)}
                         </small>
+                        {p.status === "ACTIVE" && idleLabel(p.id)}
                       </div>
                       {host &&
                         p.id !== room.hostId &&

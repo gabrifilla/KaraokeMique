@@ -692,3 +692,78 @@ it("busca mantém texto e inclui karaoke sem duplicar", () => {
   expect(searchQuery("Música KARAOKE")).toBe("Música KARAOKE");
   expect(searchQuery("karoke")).toBe("karoke karaoke");
 });
+it("só quem pediu ou o anfitrião remove uma música, e apenas enquanto ela espera", () => {
+  const r = fixture();
+  run(r, "B", "ADD", { videoId: "aaaaaaaaaaa" });
+  run(r, "B", "ADD", { videoId: "bbbbbbbbbbb" });
+  const [first, second] = r.songs;
+  expect(() => run(r, "C", "REMOVE_SONG", { songId: first.id })).toThrow(
+    "não pode remover",
+  );
+  run(r, "B", "REMOVE_SONG", { songId: first.id });
+  expect(first.status).toBe("CANCELLED");
+  expect(forecast(r, now).map((s) => s.id)).toEqual([second.id]);
+  expect(() => run(r, "B", "REMOVE_SONG", { songId: first.id })).toThrow(
+    "não está mais esperando",
+  );
+  run(r, "A", "REMOVE_SONG", { songId: second.id });
+  expect(forecast(r, now)).toEqual([]);
+});
+describe("Tempo sem cantar", () => {
+  const MIN = 60000;
+  function sang(r: Room, who: string, endedAt: number, reverted = false) {
+    r.people.find((p) => p.id === who)!.turns += reverted ? 0 : 1;
+    r.history.push({
+      id: randomUUID(),
+      songId: "x",
+      singerId: who,
+      epoch: 1,
+      lastReport: 1,
+      startedAt: endedAt - 3 * MIN,
+      endedAt,
+      turnApplied: true,
+      turnReverted: reverted,
+      isEncore: false,
+      outcome: reverted ? "FAILED" : "COMPLETED",
+    });
+  }
+  const order = (r: Room, at: number) => forecast(r, at).map((s) => s.id);
+  it("após 30 minutos, quem chegou agora não passa na frente", () => {
+    const r = fixture();
+    sang(r, "A", now);
+    r.people[2].joinedAt = now + 25 * MIN;
+    song(r, "A", "A2");
+    song(r, "C", "C1");
+    expect(order(r, now + 30 * MIN - 1)).toEqual(["C1", "A2"]);
+    expect(order(r, now + 30 * MIN)).toEqual(["A2", "C1"]);
+  });
+  it("entre quem espera há muito tempo, vai primeiro quem espera mais", () => {
+    const r = fixture();
+    sang(r, "B", now);
+    sang(r, "A", now + 5 * MIN);
+    sang(r, "A", now + 6 * MIN);
+    song(r, "A", "A3");
+    song(r, "B", "B2");
+    expect(order(r, now + 40 * MIN)).toEqual(["B2", "A3"]);
+  });
+  it("falha técnica não zera a espera; cantar zera", () => {
+    const r = fixture();
+    sang(r, "A", now);
+    sang(r, "A", now + 29 * MIN, true);
+    const at = now + 31 * MIN;
+    const idle = () =>
+      project(r, { id: "A", role: "member" }, at, "demo").idleSince.A;
+    expect(idle()).toBe(now);
+    sang(r, "A", now + 30 * MIN);
+    expect(idle()).toBe(now + 30 * MIN);
+  });
+  it("a prioridade não deixa cantar duas seguidas", () => {
+    const r = fixture();
+    sang(r, "A", now);
+    r.people[1].joinedAt = now + 20 * MIN;
+    song(r, "A", "A2");
+    song(r, "A", "A3");
+    song(r, "B", "B1");
+    expect(order(r, now + 35 * MIN)).toEqual(["A2", "B1", "A3"]);
+  });
+});

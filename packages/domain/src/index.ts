@@ -35,6 +35,8 @@ export function searchQuery(q: string) {
   const s = q.trim().replace(/\s+/g, " ");
   return /\bkaraoke\b/i.test(s) ? s : `${s} karaoke`;
 }
+// Infinity - Infinity daria NaN na ordenação.
+const compare = (a: number, b: number) => (a === b ? 0 : a < b ? -1 : 1);
 // O histórico persistido também cobre salas abertas antes desta regra e reconexões.
 function encoreOnCooldown(room: Room, personId: string) {
   const performances = room.current
@@ -49,6 +51,24 @@ function encoreOnCooldown(room: Room, personId: string) {
   }
   return false;
 }
+// Quem está há muito tempo sem cantar não perde a vez para quem cantou menos.
+export const IDLE_PRIORITY_MS = 30 * 60 * 1000;
+/**
+ * Desde quando cada pessoa está sem cantar: fim da última música, ou a entrada
+ * na sala. Quem está no palco conta como cantando agora; falha técnica devolve
+ * o turno e, por isso, não conta.
+ */
+export function idleSince(room: Room, now: number): Map<string, number> {
+  const since = new Map(
+    room.people.map((p) => [p.id, p.joinedAt ?? room.createdAt]),
+  );
+  for (const p of room.history)
+    if (p.turnApplied && !p.turnReverted)
+      since.set(p.singerId, p.endedAt ?? p.startedAt ?? now);
+  if (room.current)
+    since.set(room.current.singerId, room.current.endedAt ?? now);
+  return since;
+}
 export function forecast(room: Room, now: number): Song[] {
   const turns = new Map(
     room.people.filter((p) => active(p, now)).map((p) => [p.id, p.turns]),
@@ -56,10 +76,18 @@ export function forecast(room: Room, now: number): Song[] {
   const waiting = room.songs.filter(
     (s) => s.status === "WAITING" && turns.has(s.personId),
   );
+  const since = idleSince(room, now);
+  // Relógio simulado: a previsão já conta a espera durante as músicas da frente.
+  let at = now;
+  const waitingLong = (s: Song) => {
+    const start = since.get(s.personId)!;
+    return at - start >= IDLE_PRIORITY_MS ? start : Infinity;
+  };
   const result: Song[] = [];
   while (waiting.length) {
     waiting.sort(
       (a, b) =>
+        compare(waitingLong(a), waitingLong(b)) ||
         turns.get(a.personId)! - turns.get(b.personId)! ||
         a.seq - b.seq ||
         a.personId.localeCompare(b.personId),
@@ -73,6 +101,8 @@ export function forecast(room: Room, now: number): Song[] {
     const [song] = waiting.splice(bonus >= 0 ? bonus : 0, 1);
     result.push(song);
     turns.set(song.personId, turns.get(song.personId)! + 1);
+    at += song.video.duration * 1000;
+    since.set(song.personId, at);
   }
   return result;
 }
@@ -100,6 +130,7 @@ export function createRoom(
         status: "ACTIVE",
         turns: 0,
         lastSeen: now,
+        joinedAt: now,
       },
     ],
     songs: [],
@@ -741,6 +772,8 @@ export function project(room: Room, actor: Actor, now: number, mode: string) {
     current: room.current ? clean(room.current) : undefined,
     history: room.history.map(clean),
     queue: forecast(room, now),
+    idleSince: Object.fromEntries(idleSince(room, now)),
+    idlePriorityMs: IDLE_PRIORITY_MS,
     me: actor,
     myVote: actor.role === "member" ? r?.votes[actor.id] : undefined,
     canVote: actor.role === "member" && canVote(room, actor.id, now),
