@@ -118,17 +118,19 @@ function LargeTextToggle() {
 }
 function Confirm({
   label,
+  className = "",
   onConfirm,
   children,
 }: {
   label: string;
+  className?: string;
   onConfirm: () => void;
   children: React.ReactNode;
 }) {
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger asChild>
-        <button className="quiet">{label}</button>
+        <button className={`quiet ${className}`.trim()}>{label}</button>
       </AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="dialog-overlay" />
@@ -1158,6 +1160,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
     0,
     Math.ceil(((round?.deadline || 0) - clock) / 1000),
   );
+  // Quem pediu pode desistir direto do cartão da aba Sala.
+  const removeMyNext = myNextSong && (
+    <Confirm
+      label={tr("Remover da fila")}
+      className="action-remove"
+      onConfirm={() => act("REMOVE_SONG", { songId: myNextSong.id })}
+    >
+      {tr("“{0}” sairá da fila.", myNextSong.video.title)}
+    </Confirm>
+  );
   const actionCard =
     room.me.role !== "member" || room.state === "CLOSED" ? null : (
       <section
@@ -1204,6 +1216,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
               <strong>{myNextSong.video.title}</strong>
               <small>{myNextSong.video.channel}</small>
             </div>
+            {removeMyNext}
             <p>{tr("Pode bloquear o celular. A gente avisa.")}</p>
             {pushPrompt}
             <InstallButton className="action-install" />
@@ -1230,6 +1243,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
               )}
               .
             </p>
+            {removeMyNext}
             {pushPrompt}
             <InstallButton className="action-install" />
             <img

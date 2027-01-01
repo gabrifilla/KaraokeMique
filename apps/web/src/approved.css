@@ -1376,6 +1376,15 @@ h2 {
     animation: none;
   }
 }
+.action-card .action-remove {
+  justify-self: start;
+  width: auto;
+  min-height: 44px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  font-size: 0.85rem;
+}
 .action-card .action-push {
   justify-self: start;
   background: var(--paper-ink);

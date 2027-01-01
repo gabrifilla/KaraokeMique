@@ -162,6 +162,8 @@ export const en: Record<string, string> = {
 
   // Sala (celular)
   "Música removida da fila.": "Song removed from the line.",
+  "Remover da fila": "Remove from the line",
+  "“{0}” sairá da fila.": "“{0}” will leave the line.",
   "✓ “{0}” entrou na fila!": "✓ “{0}” is in line!",
   "🎤 É a sua vez!": "🎤 It's your turn!",
   "⭐ Hora de votar!": "⭐ Time to vote!",

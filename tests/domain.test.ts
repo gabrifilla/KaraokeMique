@@ -692,3 +692,20 @@ it("busca mantém texto e inclui karaoke sem duplicar", () => {
   expect(searchQuery("Música KARAOKE")).toBe("Música KARAOKE");
   expect(searchQuery("karoke")).toBe("karoke karaoke");
 });
+it("só quem pediu ou o anfitrião remove uma música, e apenas enquanto ela espera", () => {
+  const r = fixture();
+  run(r, "B", "ADD", { videoId: "aaaaaaaaaaa" });
+  run(r, "B", "ADD", { videoId: "bbbbbbbbbbb" });
+  const [first, second] = r.songs;
+  expect(() => run(r, "C", "REMOVE_SONG", { songId: first.id })).toThrow(
+    "não pode remover",
+  );
+  run(r, "B", "REMOVE_SONG", { songId: first.id });
+  expect(first.status).toBe("CANCELLED");
+  expect(forecast(r, now).map((s) => s.id)).toEqual([second.id]);
+  expect(() => run(r, "B", "REMOVE_SONG", { songId: first.id })).toThrow(
+    "não está mais esperando",
+  );
+  run(r, "A", "REMOVE_SONG", { songId: second.id });
+  expect(forecast(r, now)).toEqual([]);
+});
