@@ -55,6 +55,44 @@ export async function checkSuggestions(page: Page) {
     .click();
   await expect(page.getByLabel("Música ou artista")).toHaveValue("");
   await expect(page.locator(".song")).toHaveCount(3);
+  // Link colado no mesmo campo: mostra só aquele vídeo.
+  await page
+    .getByLabel("Música ou artista")
+    .fill("https://youtu.be/demo0000001?si=compartilhado");
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Vídeo do link" }),
+  ).toBeVisible();
+  await expect(page.locator(".song")).toHaveCount(1);
+  await expect(page.locator(".song")).toContainText("Cante com a galera");
+  // Resultado do catálogo oferece a busca completa, que só roda com o toque.
+  await page.route("**/music/search?*", async (route) => {
+    const response = await route.fetch();
+    const youtube = route.request().url().includes("source=youtube");
+    await route.fulfill({
+      response,
+      json: {
+        ...(await response.json()),
+        source: youtube ? "youtube" : "catalog",
+      },
+    });
+  });
+  await page.getByLabel("Música ou artista").fill("evidências");
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  const everywhere = page.getByRole("button", {
+    name: "Procurar no YouTube inteiro",
+  });
+  await expect(everywhere).toBeVisible();
+  await page.screenshot({
+    path: "docs/screenshots/search-catalog.png",
+    fullPage: true,
+  });
+  await everywhere.click();
+  await expect(everywhere).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: "Resultados para “evidências”" }),
+  ).toBeVisible();
+  await page.unroute("**/music/search?*");
   await page.route("**/music/suggestions", (route) =>
     route.fulfill({
       status: 503,

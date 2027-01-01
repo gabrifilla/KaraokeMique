@@ -607,6 +607,7 @@ function RoomView({ stage = false }: { stage?: boolean }) {
   const [results, setResults] = useState<Video[]>([]);
   const [cursor, setCursor] = useState<string>();
   const [searchedQuery, setSearchedQuery] = useState<string>();
+  const [searchSource, setSearchSource] = useState<string>();
   const [searchLoading, setSearchLoading] = useState(false);
   const suggestedMusic = useQuery<{
     items: Video[];
@@ -922,18 +923,19 @@ function RoomView({ stage = false }: { stage?: boolean }) {
     };
   }, [alertKey]);
   const inviteUrl = room ? `${locationOrigin()}/join/${room.code}` : "";
-  async function music(more = false) {
-    const term = more ? searchedQuery || q.trim() : q.trim();
+  async function music(more = false, youtube = false) {
+    const term = more || youtube ? searchedQuery || q.trim() : q.trim();
     setBusy(true);
     setSearchLoading(true);
     setError("");
     try {
       const r = await api(
-        `/rooms/${id}/music/search?q=${encodeURIComponent(term)}${more && cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+        `/rooms/${id}/music/search?q=${encodeURIComponent(term)}${more && cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}${youtube || (more && searchSource === "youtube") ? "&source=youtube" : ""}`,
       );
       setResults((old) => (more ? [...old, ...r.items] : r.items));
       setCursor(r.cursor);
       setSearchedQuery(term);
+      setSearchSource(r.source);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -1853,9 +1855,9 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                       value={q}
                       onChange={(e) => setQ(e.target.value)}
                       minLength={2}
-                      maxLength={120}
+                      maxLength={2000}
                       required
-                      placeholder={tr("Procure no YouTube…")}
+                      placeholder={tr("Nome da música ou link do YouTube")}
                     />
                     <button
                       disabled={busy || !online || room.state === "CLOSED"}
@@ -1866,14 +1868,16 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                 </form>
                 <p className="muted">
                   {tr(
-                    "A busca inclui “karaoke” automaticamente. Resultados do YouTube.",
+                    "Já tem o vídeo? Cole o link do YouTube aqui. Na busca, “karaoke” entra sozinho.",
                   )}
                 </p>
                 <div className="search-suggestions-heading">
                   <h3>
                     {searchedQuery === undefined
                       ? tr("Ideias para soltar a voz")
-                      : tr("Resultados para “{0}”", searchedQuery)}
+                      : searchSource === "link"
+                        ? tr("Vídeo do link")
+                        : tr("Resultados para “{0}”", searchedQuery)}
                   </h3>
                   {searchedQuery === undefined ? (
                     <div className="suggestion-theme">
@@ -2007,6 +2011,22 @@ function RoomView({ stage = false }: { stage?: boolean }) {
                   >
                     {tr("Mais resultados")}
                   </button>
+                )}
+                {searchedQuery !== undefined && searchSource === "catalog" && (
+                  <div className="notice">
+                    <p>
+                      {tr(
+                        "Estes são vídeos do KaraFun no YouTube. Não achou a sua versão?",
+                      )}
+                    </p>
+                    <button
+                      className="quiet"
+                      disabled={busy || !online}
+                      onClick={() => void music(false, true)}
+                    >
+                      {tr("Procurar no YouTube inteiro")}
+                    </button>
+                  </div>
                 )}
               </section>
             )}

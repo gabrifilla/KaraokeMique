@@ -263,3 +263,165 @@ it("busca põe o KaraFun no topo só quando é a música pedida e pagina sem nov
   await p.search("evidencias xororo", second.cursor);
   expect(urls[2].searchParams.get("pageToken")).toBe("NEXT");
 });
+
+function stubYouTube(
+  answer: (u: URL) => unknown,
+  status: (u: URL) => number = () => 200,
+) {
+  vi.stubEnv("INTEGRATION_MODE", "real");
+  vi.stubEnv("YOUTUBE_API_KEY", "test-key-only");
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const u = new URL(input);
+      calls.push(u.pathname.split("/").pop()!);
+      return new Response(JSON.stringify(answer(u)), { status: status(u) });
+    }),
+  );
+  return calls;
+}
+const details = (u: URL) => ({
+  items: u.searchParams
+    .get("id")!
+    .split(",")
+    .map((id) => ({
+      id,
+      snippet: {
+        title: id,
+        channelTitle: "KaraFun Karaoke",
+        liveBroadcastContent: "none",
+        thumbnails: { default: { url: "https://i.ytimg.com/t" } },
+      },
+      status: { embeddable: !id.startsWith("blocked") },
+      contentDetails: { duration: "PT3M" },
+    })),
+});
+
+it("reconhece links de vídeo do YouTube e não confunde com texto", async () => {
+  const { videoFromLink } = await import("../apps/api/src/youtube.js");
+  for (const link of [
+    "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL123&index=2",
+    "https://m.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ",
+    "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+    "youtube.com/shorts/dQw4w9WgXcQ?feature=share",
+    "  https://youtu.be/dQw4w9WgXcQ?si=abc  ",
+    "Olha essa: https://youtu.be/dQw4w9WgXcQ?t=10",
+  ])
+    expect(videoFromLink(link), link).toBe("dQw4w9WgXcQ");
+  for (const link of [
+    "https://www.youtube.com/@karafun",
+    "https://www.youtube.com/playlist?list=PL123",
+    "https://youtu.be/",
+    "https://youtu.be/curto",
+  ])
+    expect(videoFromLink(link), link).toBeNull();
+  for (const text of [
+    "Evidências",
+    "https://exemplo.com/watch?v=dQw4w9WgXcQ",
+    "https://youtube.com.exemplo.com/watch?v=dQw4w9WgXcQ",
+  ])
+    expect(videoFromLink(text), text).toBeUndefined();
+});
+
+it("link colado valida só aquele vídeo, sem gastar busca", async () => {
+  const calls = stubYouTube(details);
+  const p = await import("../apps/api/src/youtube.js");
+  const long = `https://www.youtube.com/watch?v=dQw4w9WgXcQ&pp=${"x".repeat(200)}`;
+  const r = await p.search(long);
+  expect(r).toMatchObject({ source: "link", items: [{ id: "dQw4w9WgXcQ" }] });
+  expect(calls).toEqual(["videos"]);
+  await expect(p.search("https://youtu.be/blocked0000")).rejects.toMatchObject({
+    code: "VIDEO_UNAVAILABLE",
+  });
+  await expect(
+    p.search("https://www.youtube.com/@karafun"),
+  ).rejects.toMatchObject({ code: "INVALID_LINK" });
+});
+
+it("catálogo responde antes do YouTube, pagina e só gasta busca quando precisa", async () => {
+  const calls = stubYouTube((u) =>
+    u.pathname.endsWith("/search")
+      ? { items: [{ id: { videoId: "youtube0000" } }] }
+      : details(u),
+  );
+  const catalog = await import("../apps/api/src/catalog.js");
+  const p = await import("../apps/api/src/youtube.js");
+  catalog.setCatalog([
+    { id: "abbaqueen00", title: "Dancing Queen - ABBA | Karaoke Version" },
+    { id: "queen000001", title: "Don't Stop Me Now - Queen | Karaoke Version" },
+    {
+      id: "evidencias0",
+      title: "Evidências - Chitãozinho & Xororó | Karaoke Version | KaraFun",
+    },
+    ...Array.from({ length: 14 }, (_, i) => ({
+      id: `beatles${String(i).padStart(4, "0")}`,
+      title: `Song ${i} - The Beatles | Karaoke Version`,
+    })),
+    { id: "blocked0001", title: "Bloqueada - Fulano | Karaoke Version" },
+  ]);
+  expect(catalog.searchCatalog("queen")).toEqual([
+    "queen000001",
+    "abbaqueen00",
+  ]);
+  expect(catalog.searchCatalog("dont stop me now")).toEqual(["queen000001"]);
+  expect(catalog.searchCatalog("version")).toEqual([]);
+  const r = await p.search("evidencias do chitaozinho karaoke");
+  expect(r).toMatchObject({
+    source: "catalog",
+    items: [{ id: "evidencias0" }],
+  });
+  const first = await p.search("the beatles");
+  const second = await p.search("the beatles", first.cursor);
+  expect([first.items.length, second.items.length]).toEqual([12, 2]);
+  expect(second.cursor).toBeUndefined();
+  expect(calls).not.toContain("search");
+  // Todos indisponíveis ou pedido explícito: aí sim vai ao YouTube.
+  expect(await p.search("bloqueada")).toMatchObject({ source: "youtube" });
+  expect(await p.search("evidencias", "", true)).toMatchObject({
+    source: "youtube",
+    items: [{ id: "youtube0000" }],
+  });
+  expect(calls.filter((c) => c === "search")).toHaveLength(2);
+});
+
+it("fim das buscas do dia sugere colar o link", async () => {
+  stubYouTube(
+    () => ({ error: { errors: [{ reason: "quotaExceeded" }] } }),
+    () => 403,
+  );
+  const p = await import("../apps/api/src/youtube.js");
+  await expect(p.search("Qualquer música")).rejects.toThrow("Cole aqui o link");
+  await expect(p.validateVideo("dQw4w9WgXcQ")).rejects.toThrow(
+    "não respondeu agora",
+  );
+});
+
+it("lista do canal usa a playlist de envios e lê a página", async () => {
+  const calls = stubYouTube((u) =>
+    u.pathname.endsWith("/channels")
+      ? {
+          items: [
+            { contentDetails: { relatedPlaylists: { uploads: "UUteste" } } },
+          ],
+        }
+      : {
+          items: [
+            {
+              snippet: {
+                title: "Evidências",
+                resourceId: { videoId: "evidencias0" },
+              },
+            },
+          ],
+          nextPageToken: u.searchParams.get("pageToken") ? undefined : "P2",
+        },
+  );
+  const p = await import("../apps/api/src/youtube.js");
+  expect(await p.uploadsPage("UCteste")).toEqual({
+    items: [{ id: "evidencias0", title: "Evidências" }],
+    next: "P2",
+  });
+  expect((await p.uploadsPage("UCteste", "P2")).next).toBeUndefined();
+  expect(calls).toEqual(["channels", "playlistItems", "playlistItems"]);
+});

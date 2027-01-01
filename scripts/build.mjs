@@ -16,7 +16,12 @@ execFileSync(process.execPath, [tsc, "-p", "tsconfig.server.json"], {
   stdio: "inherit",
 });
 mkdirSync("dist/server/apps/api/migrations", { recursive: true });
-for (const file of ["001_initial.sql", "002_push.sql", "003_push_lang.sql"])
+for (const file of [
+  "001_initial.sql",
+  "002_push.sql",
+  "003_push_lang.sql",
+  "004_catalog.sql",
+])
   copyFileSync(
     `apps/api/migrations/${file}`,
     `dist/server/apps/api/migrations/${file}`,

@@ -7,6 +7,11 @@ import pg from "pg";
 import { resolvePairing } from "../apps/api/src/pairing.js";
 import { prepareAutomatically } from "../apps/api/src/auto-queue.js";
 import {
+  refreshCatalog,
+  searchCatalog,
+  syncCatalog,
+} from "../apps/api/src/catalog.js";
+import {
   createTvPairing,
   approveTvPairing,
   redeemTvPairing,
@@ -329,4 +334,42 @@ it("sessão de outra sala não passa e rollback não publica", async () => {
   ).rejects.toThrow("failure");
   expect((await store.read(a.r.id)).version).toBe(before);
   expect((await store.read(a.r.id)).hostId).toBe(a.r.hostId);
+});
+it("catálogo baixa todas as páginas uma vez por dia e sobrevive a falhas", async () => {
+  const pages = [
+    {
+      items: [
+        { id: "evidencias0", title: "Evidências - Chitãozinho & Xororó" },
+        { id: "evidencias0", title: "Evidências - Chitãozinho & Xororó" },
+      ],
+      next: "P2",
+    },
+    { items: [{ id: "removido000", title: "Vai sair - Fulano" }] },
+  ];
+  const calls: (string | undefined)[] = [];
+  const list = async (_: string, token?: string) => {
+    calls.push(token);
+    return pages[token ? 1 : 0];
+  };
+  await refreshCatalog(store.pool, list);
+  expect(calls).toEqual([undefined, "P2"]);
+  expect(searchCatalog("evidencias")).toEqual(["evidencias0"]);
+  await refreshCatalog(store.pool, list);
+  expect(calls).toHaveLength(2);
+  const ids = async () =>
+    (
+      await store.pool.query("SELECT id FROM catalog_videos ORDER BY id")
+    ).rows.map((r) => r.id);
+  // Falha no meio e resposta vazia não apagam o que já existe.
+  await expect(
+    syncCatalog(store.pool, async (_, token) => {
+      if (token) throw new Error("sem conexão");
+      return pages[0];
+    }),
+  ).rejects.toThrow("sem conexão");
+  await syncCatalog(store.pool, async () => ({ items: [] }));
+  expect(await ids()).toEqual(["evidencias0", "removido000"]);
+  // Lista completa sem o vídeo: ele sai do catálogo.
+  await syncCatalog(store.pool, async () => ({ items: pages[0].items }));
+  expect(await ids()).toEqual(["evidencias0"]);
 });

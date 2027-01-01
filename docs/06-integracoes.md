@@ -22,6 +22,8 @@ A documentação consultada informa buckets próprios para `search.list` e `vide
 
 Modelo de capacidade proposto: `chamadas de busca = pesquisas submetidas × páginas médias × (1 − taxa de acerto de cache)`. Exemplo ilustrativo: 20 salas × 10 pessoas × 4 pesquisas × 1 página × 70% sem cache = 560 chamadas, acima de um bucket de 100. Os números são cenário de planejamento, não medição.
 
+Implementado para poupar o bucket de busca: catálogo local do KaraFun e link colado, em [buscas econômicas](25-buscas-economicas.md).
+
 Ao esgotar a busca: preservar a fila e permitir continuar apresentações existentes; comunicar indisponibilidade temporária. Não criar vários projetos para contornar quota nem trocar a API por scraping.
 
 ## YouTube: player e experiência
