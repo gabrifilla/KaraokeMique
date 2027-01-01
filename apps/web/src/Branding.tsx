@@ -1,5 +1,6 @@
 import { tr } from "./i18n";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import "./privacy.css";
 
 export function Brand() {
   return (
@@ -36,7 +37,17 @@ export function SiteLayout() {
             {tr("Karaoke Míque. Todos os direitos reservados.")}
           </p>
         </div>
-        <span>{tr("Vídeos do YouTube · GIFs do GIPHY")}</span>
+        <nav aria-label={tr("Informações legais")}>
+          <span>{tr("Vídeos do YouTube · GIFs do GIPHY")}</span>
+          <Link to="/privacidade">{tr("Política de privacidade")}</Link>
+          <a
+            href="https://www.youtube.com/t/terms"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {tr("Termos do YouTube")}
+          </a>
+        </nav>
       </footer>
     </div>
   );

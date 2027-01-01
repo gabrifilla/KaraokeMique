@@ -34,6 +34,7 @@ import type {
 import { Icon } from "./Icons";
 import { PartyPreview } from "./PartyPreview";
 import { Tutorial } from "./Tutorial";
+import { Privacy } from "./Privacy";
 import { GuidedTour, tourSeen, tourSteps } from "./GuidedTour";
 import { alertFeedback } from "./haptics";
 import { MiqueTip, type TipId } from "./MiqueTips";
@@ -394,6 +395,21 @@ function Entrance() {
                 {tr(
                   "Quem cantou menos canta antes. A galera dá nota de 0 a 10 e ninguém vota em si. Se todo mundo der 10, rola bis.",
                 )}
+              </small>
+              <small>
+                {tr("Ao continuar, você concorda com a")}{" "}
+                <a href="/privacidade" target="_blank" rel="noreferrer">
+                  {tr("Política de privacidade")}
+                </a>{" "}
+                {tr("e com os")}{" "}
+                <a
+                  href="https://www.youtube.com/t/terms"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {tr("Termos do YouTube")}
+                </a>
+                .
               </small>
               <button disabled={busy || invite.data?.open === false}>
                 {busy
@@ -2297,6 +2313,7 @@ createRoot(document.getElementById("root")!).render(
         <Routes>
           <Route element={<SiteLayout />}>
             <Route path="/tutorial" element={<Tutorial />} />
+            <Route path="/privacidade" element={<Privacy />} />
             <Route path="/" element={<Entrance />} />
             <Route path="/rooms/new" element={<Entrance />} />
             <Route path="/join/:code?" element={<Entrance />} />
