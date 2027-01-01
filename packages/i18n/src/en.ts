@@ -247,7 +247,7 @@ export const en: Record<string, string> = {
   segundos: "seconds",
   "A primeira música está esperando por você.":
     "The first song is waiting for you.",
-  "Quem cantou menos passa na frente, então essa ordem ainda pode mudar.":
+  "Quem cantou menos ou está há 30 minutos sem cantar passa na frente, então essa ordem ainda pode mudar.":
     "Whoever sang the least goes ahead, so this order may still change.",
   "{0} {1} · {2} turnos": "{0} {1} · {2} turns",
   " · Bis por nota 10": " · Encore for a perfect 10",
@@ -366,6 +366,8 @@ export const en: Record<string, string> = {
   " · você": " · you",
   "· você": "· you",
   "turnos · #": "turns · #",
+  "Sem cantar há {0} min": "{0} min without singing",
+  " · prioridade garantida": " · priority guaranteed",
   Conectado: "Connected",
   Ausente: "Away",
   Removido: "Removed",
@@ -731,6 +733,8 @@ export const en: Record<string, string> = {
     "turned on, songs start without the host starting each one. The title and the singer's name stay at the top of the stage.",
   "Se chegar alguém que cantou menos, essa pessoa pode passar na sua frente. E pedir várias músicas não garante cantar várias seguidas.":
     "If someone arrives who sang less, they may go ahead of you. And requesting many songs doesn't mean singing them in a row.",
+  "Depois de 30 minutos sem cantar, sua prioridade fica garantida: ninguém que cantou há menos tempo passa na sua frente, e quem espera há mais tempo vai antes.":
+    "After 30 minutes without singing, your priority is guaranteed: nobody who sang more recently goes ahead of you, and whoever has waited longest goes first.",
   "Vote, veja a nota e entenda o bis":
     "Vote, see the score and how encores work",
   Nos: "In the",

@@ -206,3 +206,60 @@ it("recusa live, vídeo longo, sem duração e sem incorporação", async () => 
   const p = await import("../apps/api/src/youtube.js");
   await expect(p.validateVideo("abcdefghijk")).rejects.toThrow("indisponível");
 });
+it("busca põe o KaraFun no topo só quando é a música pedida e pagina sem nova chamada", async () => {
+  vi.stubEnv("INTEGRATION_MODE", "real");
+  vi.stubEnv("YOUTUBE_API_KEY", "test-key-only");
+  const ids = Array.from(
+    { length: 20 },
+    (_, i) => `video${String(i).padStart(6, "0")}`,
+  );
+  const snippet = (i: number) =>
+    i === 15
+      ? ["Evidências - Chitãozinho & Xororó | Karaoke", "KaraFun Karaoke"]
+      : i === 3
+        ? ["Sinônimos - Zé Ramalho | Karaoke", "KaraFun Karaoke"]
+        : ["Evidências karaokê", "Outro canal"];
+  const urls: URL[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const u = new URL(input);
+      urls.push(u);
+      return new Response(
+        JSON.stringify(
+          u.pathname.endsWith("/search")
+            ? {
+                items: ids.map((videoId) => ({ id: { videoId } })),
+                nextPageToken: "NEXT",
+              }
+            : {
+                items: ids.map((id, i) => ({
+                  id,
+                  snippet: {
+                    title: snippet(i)[0],
+                    channelTitle: snippet(i)[1],
+                    liveBroadcastContent: "none",
+                    thumbnails: { default: { url: "https://i.ytimg.com/t" } },
+                  },
+                  status: { embeddable: true },
+                  contentDetails: { duration: "PT3M" },
+                })),
+              },
+        ),
+      );
+    }),
+  );
+  const p = await import("../apps/api/src/youtube.js");
+  const first = await p.search("evidencias xororo");
+  expect(first.items).toHaveLength(12);
+  expect(first.items.slice(0, 2).map((v) => v.id)).toEqual([ids[15], ids[0]]);
+  expect(first.items[4].id).toBe(ids[3]);
+  const second = await p.search("evidencias xororo", first.cursor);
+  expect(second.items).toHaveLength(8);
+  expect(new Set([...first.items, ...second.items].map((v) => v.id)).size).toBe(
+    20,
+  );
+  expect(urls).toHaveLength(2);
+  await p.search("evidencias xororo", second.cursor);
+  expect(urls[2].searchParams.get("pageToken")).toBe("NEXT");
+});

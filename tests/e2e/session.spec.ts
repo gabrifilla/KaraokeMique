@@ -178,7 +178,7 @@ test("anfitrião, dois celulares e palco: fila, voto, bis, reconexão e moderaç
     await b.getByRole("link", { name: "Sala", exact: true }).click();
     await b.getByRole("button", { name: "Enviar 🔥" }).click();
     await c.getByRole("link", { name: "Sala", exact: true }).click();
-    await c.getByRole("button", { name: "Enviar 👏" }).click();
+    await c.getByRole("button", { name: "Enviar 💩" }).click();
     await b.evaluate(() => window.scrollTo(0, 0));
     await b.screenshot({
       path: "docs/screenshots/player-approved.png",
@@ -190,6 +190,7 @@ test("anfitrião, dois celulares e palco: fila, voto, bis, reconexão e moderaç
     });
     await expect(stage.locator(".emoji-drop")).toHaveCount(2);
     await expect(stage.locator(".emoji-overlay")).toContainText("🔥");
+    await expect(stage.locator(".emoji-overlay")).toContainText("💩");
     const positions = await stage
       .locator(".emoji-drop")
       .evaluateAll((elements) =>

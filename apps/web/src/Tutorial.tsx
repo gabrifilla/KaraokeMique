@@ -205,6 +205,9 @@ const steps = [
         <p>
           {tr(
             "Se chegar alguém que cantou menos, essa pessoa pode passar na sua frente. E pedir várias músicas não garante cantar várias seguidas.",
+          )}{" "}
+          {tr(
+            "Depois de 30 minutos sem cantar, sua prioridade fica garantida: ninguém que cantou há menos tempo passa na sua frente, e quem espera há mais tempo vai antes.",
           )}
         </p>
       </>

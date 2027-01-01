@@ -385,6 +385,7 @@ class Api {
         status: "ACTIVE" as const,
         turns: 0,
         lastSeen: Date.now(),
+        joinedAt: Date.now(),
       };
       room.people.push(person);
       await c.query(
@@ -728,7 +729,8 @@ io.on("connection", (socket) => {
         .discriminatedUnion("type", [
           z.object({
             type: z.literal("EMOJI"),
-            value: z.enum(["👏", "🔥", "❤️", "🌟", "🎉", "🎤"]),
+            // 🌟 saiu dos botões; continua aceito para celulares com a página antiga aberta.
+            value: z.enum(["👏", "🔥", "❤️", "🎉", "🎤", "👎", "💩", "🌟"]),
           }),
           z.object({
             type: z.literal("GIF"),

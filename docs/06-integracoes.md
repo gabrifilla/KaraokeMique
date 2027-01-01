@@ -8,7 +8,7 @@
 
 Usar a YouTube Data API no backend. A consulta proposta recebe o texto digitado, normaliza espaços e acrescenta `karaoke` se o termo não existir como palavra. Exemplo: `right through me` → `right through me karaoke`. O campo continua exibindo o original. Tratar a grafia `karoke` como erro comum e acrescentar a palavra correta. A lógica deve respeitar texto em outros idiomas e não remover palavras do usuário.
 
-Parâmetros propostos: `part=snippet`, `type=video`, `q=<consulta>`, `videoEmbeddable=true`, `videoSyndicated=true`, `maxResults=12`, `regionCode=BR` e `relevanceLanguage=pt`. Idioma de relevância não significa restringir músicas a português. O endpoint aceita filtros de incorporação e distribuição; não fornece certificação de que o vídeo seja um karaokê. [Referência search.list](https://developers.google.com/youtube/data/reference/rest/v3/search/list).
+Parâmetros propostos: `part=snippet`, `type=video`, `q=<consulta>`, `videoEmbeddable=true`, `videoSyndicated=true`, `maxResults=50` (exibidos de 12 em 12, com vídeos do canal KaraFun que combinem com a busca no topo), `regionCode=BR` e `relevanceLanguage=pt`. Idioma de relevância não significa restringir músicas a português. O endpoint aceita filtros de incorporação e distribuição; não fornece certificação de que o vídeo seja um karaokê. [Referência search.list](https://developers.google.com/youtube/data/reference/rest/v3/search/list).
 
 Interface proposta: busca por envio explícito, não a cada tecla; próxima página sob demanda. O backend deduplica consultas simultâneas e pode manter cache curto, inicialmente 10 minutos, com chave incluindo consulta, região, idioma e página. Falha do provedor exibe aviso; não simular resultados.
 

@@ -419,7 +419,7 @@ h2 {
 }
 .reactions-card .emoji-row {
   display: flex;
-  gap: 9px;
+  gap: 6px;
   justify-content: space-between;
 }
 .emoji-row button {

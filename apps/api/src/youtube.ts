@@ -17,8 +17,8 @@ export const demoVideos: Video[] = [
   duration: 20,
   fetchedAt: Date.now(),
 }));
-const cache = new Map<string, { until: number; value: any }>();
-const inflight = new Map<string, Promise<any>>();
+const cache = new Map<string, { until: number; value: Found }>();
+const inflight = new Map<string, Promise<Found>>();
 async function api(endpoint: string, params: Record<string, string>) {
   requireRule(
     process.env.YOUTUBE_API_KEY,
@@ -84,19 +84,38 @@ export async function metadata(ids: string[]): Promise<Video[]> {
       fetchedAt: Date.now(),
     }));
 }
-export async function search(q: string, cursor = "") {
-  requireRule(
-    q.trim().length >= 2 && q.length <= 120 && cursor.length <= 250,
-    "INVALID_QUERY",
-    "Digite entre 2 e 120 caracteres.",
-    400,
+// Canais que sobem para o topo da busca quando têm a música pedida.
+const PRIORITY_CHANNELS = [/^karafun\b/i];
+const words = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .match(/[\p{L}\p{N}]+/gu) || [];
+/** Só sobe quem combina com mais da metade da busca: outra música não fura a lista. */
+export function prioritize(items: Video[], q: string): Video[] {
+  const wanted = [...new Set(words(q))].filter(
+    (w) => !["karaoke", "karafun"].includes(w),
   );
-  if (mode === "demo")
-    return { items: demoVideos, mode, query: searchQuery(q) };
-  const key = JSON.stringify([searchQuery(q), cursor]);
+  const preferred = items.filter((v) => {
+    if (!PRIORITY_CHANNELS.some((c) => c.test(v.channel))) return false;
+    const title = new Set(words(v.title));
+    return (
+      wanted.filter((w) => title.has(w)).length * 2 >= wanted.length + 1 ||
+      !wanted.length
+    );
+  });
+  return [...preferred, ...items.filter((v) => !preferred.includes(v))];
+}
+// O YouTube cobra por chamada, não por resultado: buscamos 50 de uma vez para
+// achar os canais preferidos e mostramos 12 por página.
+const PAGE = 12;
+type Found = { items: Video[]; next?: string };
+async function find(q: string, pageToken: string): Promise<Found> {
+  const key = JSON.stringify([searchQuery(q), pageToken]);
   const entry = cache.get(key);
   if (entry && entry.until > Date.now()) return entry.value;
-  if (inflight.has(key)) return inflight.get(key);
+  if (inflight.has(key)) return inflight.get(key)!;
   const promise = (async () => {
     const r = await api("search", {
       part: "snippet",
@@ -104,15 +123,15 @@ export async function search(q: string, cursor = "") {
       q: searchQuery(q),
       videoEmbeddable: "true",
       videoSyndicated: "true",
-      maxResults: "12",
+      maxResults: "50",
       regionCode: "BR",
       relevanceLanguage: "pt",
-      ...(cursor ? { pageToken: cursor } : {}),
+      ...(pageToken ? { pageToken } : {}),
     });
     const items = r.items.length
       ? await metadata(r.items.map((v: any) => v.id.videoId))
       : [];
-    const value = { items, cursor: r.nextPageToken, mode };
+    const value = { items: prioritize(items, q), next: r.nextPageToken };
     if (cache.size > 500) cache.clear();
     cache.set(key, { until: Date.now() + 600000, value });
     return value;
@@ -123,6 +142,33 @@ export async function search(q: string, cursor = "") {
   } finally {
     inflight.delete(key);
   }
+}
+export async function search(q: string, cursor = "") {
+  requireRule(
+    q.trim().length >= 2 && q.length <= 120 && cursor.length <= 250,
+    "INVALID_QUERY",
+    "Digite entre 2 e 120 caracteres.",
+    400,
+  );
+  if (mode === "demo")
+    return { items: demoVideos, mode, query: searchQuery(q) };
+  // Cursor: posição dentro do lote de 50 + página do YouTube ("12:TOKEN").
+  const [, position = "0", pageToken = ""] = /^(\d{1,2}):(.*)$/.exec(
+    cursor,
+  ) || [undefined, "0", cursor];
+  const start = Number(position);
+  const { items, next } = await find(q, pageToken);
+  const end = start + PAGE;
+  return {
+    items: items.slice(start, end),
+    cursor:
+      end < items.length
+        ? `${end}:${pageToken}`
+        : next
+          ? `0:${next}`
+          : undefined,
+    mode,
+  };
 }
 export async function validateVideo(id: string) {
   requireRule(
