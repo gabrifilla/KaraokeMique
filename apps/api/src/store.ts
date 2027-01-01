@@ -54,7 +54,12 @@ export class Store {
     this.db = drizzle(this.pool);
   }
   async init() {
-    for (const file of ["001_initial.sql", "002_push.sql", "003_push_lang.sql"])
+    for (const file of [
+      "001_initial.sql",
+      "002_push.sql",
+      "003_push_lang.sql",
+      "004_catalog.sql",
+    ])
       await this.pool.query(
         readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"),
       );

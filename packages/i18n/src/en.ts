@@ -316,10 +316,14 @@ export const en: Record<string, string> = {
     "GIFs only show on the stage to save data.",
   "SEU PRÓXIMO HIT": "YOUR NEXT HIT",
   "Música ou artista": "Song or artist",
-  "Procure no YouTube…": "Search YouTube…",
+  "Nome da música ou link do YouTube": "Song name or YouTube link",
   Buscar: "Search",
-  "A busca inclui “karaoke” automaticamente. Resultados do YouTube.":
-    "Search adds “karaoke” automatically. Results from YouTube.",
+  "Já tem o vídeo? Cole o link do YouTube aqui. Na busca, “karaoke” entra sozinho.":
+    "Already have the video? Paste the YouTube link here. Searches add “karaoke” for you.",
+  "Vídeo do link": "Video from the link",
+  "Estes são vídeos do KaraFun no YouTube. Não achou a sua versão?":
+    "These are KaraFun videos on YouTube. Didn't find your version?",
+  "Procurar no YouTube inteiro": "Search all of YouTube",
   "Ideias para soltar a voz": "Ideas to sing out",
   "Resultados para “{0}”": "Results for “{0}”",
   "Sugestões de demonstração, sem vídeos reais.":
@@ -885,6 +889,10 @@ export const en: Record<string, string> = {
     "YouTube didn't respond right now. The line stays as it was.",
   "O YouTube não respondeu agora. Tente de novo em instantes.":
     "YouTube didn't respond right now. Try again in a moment.",
+  "As buscas de hoje no YouTube acabaram. Cole aqui o link do vídeo para adicionar a música.":
+    "Today's YouTube searches have run out. Paste the video link here to add the song.",
+  "Esse link não é de um vídeo do YouTube. Abra o vídeo, toque em Compartilhar e copie o link.":
+    "That link isn't a YouTube video. Open the video, tap Share and copy the link.",
   "Configure YOUTUBE_API_KEY para pesquisar no YouTube.":
     "Set YOUTUBE_API_KEY to search YouTube.",
   "Digite entre 2 e 120 caracteres.": "Type between 2 and 120 characters.",

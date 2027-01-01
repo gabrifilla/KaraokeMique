@@ -79,6 +79,8 @@ Quando a próxima música é preparada, o palco tenta começar com som assim que
 
 Ao abrir **Buscar**, aparecem ideias de músicas tiradas do YouTube, alternando entre 16 temas como pop, rock, emo, pop punk e grunge. **Outras ideias** troca o tema. Cada tema fica 24 horas em cache para economizar cota da API. As ideias são iguais para todo mundo, não personalizadas. [Mais detalhes](docs/19-sugestoes-de-musicas.md).
 
+O YouTube dá 100 buscas por dia para o app inteiro. Por isso a busca olha primeiro uma lista local dos vídeos do KaraFun, e só vai ao YouTube quando a música não está lá ou quando a pessoa toca em **Procurar no YouTube inteiro**. Também dá para colar o link de um vídeo no campo de busca. Nenhum dos dois gasta buscas. [Mais detalhes](docs/25-buscas-economicas.md).
+
 A [prova técnica](docs/10-prova-tecnica.md) veio antes de tudo. Sem credenciais, o YouTube respondeu 403 e o GIPHY 401. Com as chaves configuradas, busca, início e fim do player e envio de GIF funcionaram no Chromium ([evidência](docs/real-spike-result.json)). Áudio e aparelhos físicos ainda precisam de um teste de verdade.
 
 ## Testes

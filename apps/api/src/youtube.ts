@@ -4,6 +4,7 @@ import {
   searchQuery,
 } from "../../../packages/domain/src/index.js";
 import type { Video } from "../../../packages/contracts/src/index.js";
+import { searchCatalog, words, type CatalogPage } from "./catalog.js";
 export const mode = process.env.INTEGRATION_MODE || "real";
 export const demoVideos: Video[] = [
   "Noite de estrelas",
@@ -35,9 +36,17 @@ async function api(endpoint: string, params: Record<string, string>) {
     const r = await fetch(u, { signal: AbortSignal.timeout(10000) });
     if (!r.ok) {
       const body = (await r.json().catch(() => ({}))) as any;
-      const quota = body.error?.errors?.some((e: any) =>
-        ["quotaExceeded", "dailyLimitExceeded"].includes(e.reason),
-      );
+      const quota =
+        body.error?.errors?.some((e: any) =>
+          ["quotaExceeded", "dailyLimitExceeded"].includes(e.reason),
+        ) || /per day/i.test(body.error?.message || "");
+      // A busca tem um limite diário só dela: o resto continua funcionando.
+      if (quota && endpoint === "search")
+        throw new RuleError(
+          "PROVIDER_QUOTA_EXCEEDED",
+          "As buscas de hoje no YouTube acabaram. Cole aqui o link do vídeo para adicionar a música.",
+          503,
+        );
       throw new RuleError(
         quota ? "PROVIDER_QUOTA_EXCEEDED" : "PROVIDER_UNAVAILABLE",
         "O YouTube não respondeu agora. A fila continua do jeito que estava.",
@@ -86,12 +95,6 @@ export async function metadata(ids: string[]): Promise<Video[]> {
 }
 // Canais que sobem para o topo da busca quando têm a música pedida.
 const PRIORITY_CHANNELS = [/^karafun\b/i];
-const words = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .match(/[\p{L}\p{N}]+/gu) || [];
 /** Só sobe quem combina com mais da metade da busca: outra música não fura a lista. */
 export function prioritize(items: Video[], q: string): Video[] {
   const wanted = [...new Set(words(q))].filter(
@@ -143,7 +146,83 @@ async function find(q: string, pageToken: string): Promise<Found> {
     inflight.delete(key);
   }
 }
-export async function search(q: string, cursor = "") {
+const uploads = new Map<string, string>();
+/** Uma página (50 vídeos) da lista de envios do canal: 1 unidade, não gasta busca. */
+export async function uploadsPage(
+  channelId: string,
+  pageToken?: string,
+): Promise<CatalogPage> {
+  let playlistId = uploads.get(channelId);
+  if (!playlistId) {
+    const r = await api("channels", { part: "contentDetails", id: channelId });
+    playlistId = r.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
+    requireRule(
+      playlistId,
+      "PROVIDER_UNAVAILABLE",
+      "O YouTube não respondeu agora. Tente de novo em instantes.",
+      503,
+    );
+    uploads.set(channelId, playlistId);
+  }
+  const r = await api("playlistItems", {
+    part: "snippet",
+    playlistId,
+    maxResults: "50",
+    fields: "nextPageToken,items/snippet(title,resourceId/videoId)",
+    ...(pageToken ? { pageToken } : {}),
+  });
+  return {
+    items: (r.items || []).map((v: any) => ({
+      id: v.snippet.resourceId.videoId,
+      title: v.snippet.title,
+    })),
+    next: r.nextPageToken,
+  };
+}
+const catalogCache = new Map<string, { until: number; items: Video[] }>();
+/** Detalhes e disponibilidade atuais dos vídeos achados no catálogo (1 unidade). */
+async function catalogVideos(ids: string[]): Promise<Video[]> {
+  const key = ids.join(",");
+  const cached = catalogCache.get(key);
+  if (cached && cached.until > Date.now()) return cached.items;
+  const found = new Map((await metadata(ids)).map((v) => [v.id, v]));
+  const items = ids.flatMap((id) => found.get(id) ?? []);
+  if (catalogCache.size > 500) catalogCache.clear();
+  catalogCache.set(key, { until: Date.now() + 600000, items });
+  return items;
+}
+/**
+ * ID do vídeo quando o texto traz um link do YouTube (o app às vezes compartilha
+ * título + link); null se o link não for de um vídeo; undefined se não há link.
+ */
+export function videoFromLink(text: string): string | null | undefined {
+  const link =
+    /(?:^|\s)((?:https?:\/\/)?(?:(?:www|m|music)\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)(?:[/?]\S*)?)(?=\s|$)/i.exec(
+      text,
+    )?.[1];
+  if (!link) return undefined;
+  const url = URL.parse(/^https?:/i.test(link) ? link : `https://${link}`);
+  if (!url) return null;
+  const [first, second] = url.pathname.split("/").filter(Boolean);
+  const id =
+    url.hostname === "youtu.be"
+      ? first
+      : ["shorts", "embed", "live", "v"].includes(first)
+        ? second
+        : url.searchParams.get("v");
+  return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+}
+export async function search(q: string, cursor = "", youtubeOnly = false) {
+  const linked = q.length <= 2000 ? videoFromLink(q) : undefined;
+  if (linked !== undefined) {
+    requireRule(
+      linked,
+      "INVALID_LINK",
+      "Esse link não é de um vídeo do YouTube. Abra o vídeo, toque em Compartilhar e copie o link.",
+      400,
+    );
+    return { items: [await validateVideo(linked)], mode, source: "link" };
+  }
   requireRule(
     q.trim().length >= 2 && q.length <= 120 && cursor.length <= 250,
     "INVALID_QUERY",
@@ -152,6 +231,24 @@ export async function search(q: string, cursor = "") {
   );
   if (mode === "demo")
     return { items: demoVideos, mode, query: searchQuery(q) };
+  // Primeiro o catálogo guardado ("c:12" = a partir do 12º); ele não gasta busca.
+  const catalogStart = /^c:(\d{1,5})$/.exec(cursor);
+  if (!youtubeOnly && (!cursor || catalogStart)) {
+    const ids = searchCatalog(q);
+    let start = Number(catalogStart?.[1] ?? 0);
+    while (start < ids.length) {
+      const items = await catalogVideos(ids.slice(start, start + PAGE));
+      start += PAGE;
+      if (items.length)
+        return {
+          items,
+          cursor: start < ids.length ? `c:${start}` : undefined,
+          mode,
+          source: "catalog",
+        };
+    }
+    if (catalogStart) return { items: [], mode, source: "catalog" };
+  }
   // Cursor: posição dentro do lote de 50 + página do YouTube ("12:TOKEN").
   const [, position = "0", pageToken = ""] = /^(\d{1,2}):(.*)$/.exec(
     cursor,
@@ -168,6 +265,7 @@ export async function search(q: string, cursor = "") {
           ? `0:${next}`
           : undefined,
     mode,
+    source: "youtube",
   };
 }
 export async function validateVideo(id: string) {
@@ -253,7 +351,7 @@ export async function suggestions(themeId?: string): Promise<Suggestions> {
   if (suggestionRequests.has(theme.id))
     return suggestionRequests.get(theme.id)!;
   const request = (async () => {
-    const result = await search(theme.query);
+    const result = await search(theme.query, "", true);
     const value = {
       items: result.items,
       mode,

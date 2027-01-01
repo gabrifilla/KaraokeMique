@@ -70,7 +70,7 @@ Prefixo `/api/v1`. Autenticação por sessão em cookie seguro HttpOnly. Requisi
 | GET `/invites/:code` | nome, disponibilidade e regras resumidas | Público limitado |
 | POST `/rooms/join` | código/apelido/avatar → participante e sessão | Convite válido |
 | GET `/rooms/:id/snapshot` | projeção autorizada e versão | Membro ou palco |
-| GET `/rooms/:id/music/search?q=&cursor=` | resultados, duração quando disponível, próximo cursor | Membro ativo |
+| GET `/rooms/:id/music/search?q=&cursor=&source=` | `q` aceita texto ou link do YouTube; `source=youtube` pula o catálogo. Resultados, duração quando disponível, próximo cursor | Membro ativo |
 | POST `/rooms/:id/queue` | videoId → item e nova versão | Participante ativo |
 | DELETE `/rooms/:id/queue/:itemId` | cancelar item pendente | Dono ou anfitrião |
 | POST `/rooms/:id/performances/prepare` | selecionar próximo → apresentação preparada | Anfitrião |

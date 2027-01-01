@@ -42,7 +42,14 @@ import {
 /** Idioma pedido pelo aparelho (cabeçalho x-lang); português por padrão. */
 const langOf = (value: unknown): Lang => (isLang(value) ? value : "pt");
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { mode, search, suggestions, validateVideo } from "./youtube.js";
+import {
+  mode,
+  search,
+  suggestions,
+  uploadsPage,
+  validateVideo,
+} from "./youtube.js";
+import { loadCatalog, refreshCatalog } from "./catalog.js";
 import {
   createRoom,
   apply,
@@ -411,6 +418,7 @@ class Api {
     @Req() req: Request,
     @Query("q") q = "",
     @Query("cursor") cursor = "",
+    @Query("source") source = "",
   ) {
     roomId(id);
     const a = await identity(req, id);
@@ -421,7 +429,7 @@ class Api {
       403,
     );
     limit(`search:${a.id}`, 6, 60000);
-    return search(q, cursor);
+    return search(q, cursor, source === "youtube");
   }
   @Get("rooms/:id/music/suggestions") async suggestedMusic(
     @Param("id") id: string,
@@ -865,10 +873,27 @@ await app.listen(
 console.log(
   JSON.stringify({ event: "api_ready", mode, port: process.env.PORT || 3001 }),
 );
+// Catálogo do KaraFun: confere a cada 10 minutos, baixa uma vez por dia.
+let catalogTimer: NodeJS.Timeout | undefined;
+if (mode === "real" && process.env.YOUTUBE_API_KEY) {
+  const refresh = () =>
+    void refreshCatalog(store.pool, uploadsPage).catch((e) =>
+      console.error(
+        JSON.stringify({
+          event: "catalog_error",
+          error: e instanceof RuleError ? e.code : "INTERNAL_ERROR",
+        }),
+      ),
+    );
+  await loadCatalog(store.pool);
+  refresh();
+  catalogTimer = setInterval(refresh, 600000);
+}
 for (const signal of ["SIGINT", "SIGTERM"] as const)
   process.on(signal, async () => {
     clearInterval(timer);
     clearInterval(advanceTimer);
+    clearInterval(catalogTimer);
     await io.close();
     await app.close();
     await store.pool.end();
